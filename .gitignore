@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 dist/
 *.log
+assets/mockups/
+assets/storefront_products/
+assets/editorial/
+assets/videos/
