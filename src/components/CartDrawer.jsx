@@ -12,11 +12,18 @@ export default function CartDrawer() {
     updateQty = () => {}, 
     totalItems = 0, 
     getTotal = () => 0, 
-    checkoutWithShopify = () => {} 
+    checkoutWithShopify = () => {},
+    promoCode = '',
+    promoDiscount = null,
+    promoLoading = false,
+    promoError = null,
+    applyPromoCode = () => {},
+    removePromoCode = () => {}
   } = useCart() || {};
 
   const currency = useUserCurrency();
   const [checkingOut, setCheckingOut] = useState(false);
+  const [inputPromo, setInputPromo] = useState('');
 
   // Close on Escape key
   useEffect(() => {
@@ -50,6 +57,13 @@ export default function CartDrawer() {
     } finally {
       setCheckingOut(false);
     }
+  };
+
+  const handleApplyPromo = async (e) => {
+    e.preventDefault();
+    if (!inputPromo.trim()) return;
+    await applyPromoCode(inputPromo);
+    setInputPromo('');
   };
 
   const formattedSubtotal = currency === 'INR' 
@@ -162,13 +176,102 @@ export default function CartDrawer() {
         {/* Footer */}
         {items.length > 0 && (
           <div className="apex-cart-footer">
+            {/* Promo Code Section */}
+            <div className="apex-cart-promo-section">
+              {promoCode ? (
+                <div className="apex-cart-promo-applied">
+                  <div className="apex-cart-promo-applied-info">
+                    <span className="apex-cart-promo-icon">🏷️</span>
+                    <div className="apex-cart-promo-applied-text">
+                      <span className="apex-cart-promo-applied-code">{promoCode}</span>
+                      <span className="apex-cart-promo-applied-tag">10% OFF APPLIED</span>
+                    </div>
+                  </div>
+                  <button 
+                    type="button" 
+                    className="apex-cart-promo-remove-btn" 
+                    onClick={removePromoCode}
+                    aria-label="Remove promo code"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <form className="apex-cart-promo-form" onSubmit={handleApplyPromo}>
+                  <div className="apex-cart-promo-input-wrap">
+                    <input 
+                      type="text" 
+                      className="apex-cart-promo-input" 
+                      placeholder="Promo Code (e.g. APEX10)" 
+                      value={inputPromo} 
+                      onChange={e => setInputPromo(e.target.value)}
+                      aria-label="Promo Code"
+                      autoCapitalize="characters"
+                    />
+                    <button 
+                      type="submit" 
+                      className="apex-cart-promo-apply-btn" 
+                      disabled={promoLoading || !inputPromo.trim()}
+                    >
+                      {promoLoading ? 'Checking...' : 'Apply'}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="apex-cart-promo-hint-btn"
+                    onClick={() => {
+                      setInputPromo('APEX10');
+                      applyPromoCode('APEX10');
+                    }}
+                  >
+                    <span>⚡ Available code:</span> <strong>APEX10</strong> (Tap to apply 10% OFF)
+                  </button>
+                </form>
+              )}
+
+              {promoError && (
+                <div className="apex-cart-promo-msg error">
+                  {promoError}
+                </div>
+              )}
+
+              {promoDiscount && promoDiscount.valid && (
+                <div className="apex-cart-promo-msg success">
+                  ✓ {promoDiscount.message}
+                </div>
+              )}
+            </div>
+
+            {/* Subtotal & Breakdown */}
             <div className="apex-cart-subtotal-row">
               <span className="apex-cart-subtotal-label">Subtotal</span>
               <span className="apex-cart-subtotal-val">{formattedSubtotal}</span>
             </div>
+
+            {promoDiscount && promoDiscount.savings > 0 && (
+              <div className="apex-cart-subtotal-row promo-savings-row">
+                <span className="apex-cart-subtotal-label">Promo Discount ({promoCode})</span>
+                <span className="apex-cart-subtotal-val discount-val">
+                  - {currency === 'INR' ? `₹${(promoDiscount.savings).toLocaleString('en-IN')}` : `$${promoDiscount.savings.toFixed(2)}`}
+                </span>
+              </div>
+            )}
+
+            {promoDiscount && promoDiscount.total > 0 && (
+              <div className="apex-cart-subtotal-row total-row">
+                <span className="apex-cart-subtotal-label">Estimated Total</span>
+                <span className="apex-cart-subtotal-val total-val">
+                  {currency === 'INR' ? `₹${(promoDiscount.total).toLocaleString('en-IN')}` : `$${promoDiscount.total.toFixed(2)}`}
+                </span>
+              </div>
+            )}
+
             <div className="apex-cart-shipping-note">
-              Taxes and shipping calculated at checkout.
+              {promoCode && promoDiscount?.pendingCheckout 
+                ? '10% discount with APEX10 will be calculated and applied by Shopify at checkout.'
+                : 'Taxes and shipping calculated at checkout.'}
             </div>
+
             <button 
               type="button" 
               className="apex-cart-checkout-btn"

@@ -115,7 +115,7 @@ function parseProductDescription(rawDesc) {
 export default function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { products = [], loadingProducts = false, addItem = () => {} } = useCart() || {};
+  const { products = [], loadingProducts = false, addItem = () => {}, promoCode = '' } = useCart() || {};
   const currency = useUserCurrency();
   
   const [product, setProduct] = useState(null);
@@ -262,7 +262,12 @@ export default function ProductPage() {
       if (vId) {
         try {
           const { redirectToShopifyCheckout } = await import('../utils/shopify.js');
-          await redirectToShopifyCheckout([{ merchandiseId: vId, quantity: 1 }]);
+          const appliedDiscounts = promoCode ? [promoCode] : ['APEX10'];
+          await redirectToShopifyCheckout(
+            [{ merchandiseId: vId, quantity: 1 }],
+            currency === 'INR' ? 'IN' : 'US',
+            appliedDiscounts
+          );
           return;
         } catch (err) {
           console.warn("Direct checkout error", err);
@@ -333,6 +338,11 @@ export default function ProductPage() {
           <div className="product-category-label">{product.category}</div>
           <h1 className="product-title">{product.name}</h1>
           <div className="product-price">{formatPrice(product, currency)}</div>
+
+          <div className="product-promo-badge">
+            <span className="product-promo-tag">OFFER</span>
+            <span>Use <strong>APEX10</strong> for 10% OFF at checkout</span>
+          </div>
           
           {intro && (
             <div className="product-editorial-intro">

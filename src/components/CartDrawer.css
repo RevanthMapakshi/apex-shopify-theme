@@ -284,6 +284,208 @@
   color: #F2EFE8;
 }
 
+/* Promo Code Section */
+.apex-cart-promo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.apex-cart-promo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.apex-cart-promo-input-wrap {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.apex-cart-promo-input {
+  flex: 1;
+  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #F2EFE8;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  padding: 0.55rem 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: border-color 0.2s ease;
+}
+
+.apex-cart-promo-input:focus {
+  outline: none;
+  border-color: #C23B22;
+}
+
+.apex-cart-promo-input::placeholder {
+  color: #666666;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.apex-cart-promo-apply-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #F2EFE8;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 0.55rem 1rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.apex-cart-promo-apply-btn:hover:not(:disabled) {
+  background: #C23B22;
+  border-color: #C23B22;
+  color: #FFFFFF;
+}
+
+.apex-cart-promo-apply-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.apex-cart-promo-hint-btn {
+  background: transparent;
+  border: none;
+  color: #A3A3A3;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.2rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.15s ease;
+}
+
+.apex-cart-promo-hint-btn strong {
+  color: #C23B22;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.apex-cart-promo-hint-btn:hover {
+  color: #F2EFE8;
+}
+
+.apex-cart-promo-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(194, 59, 34, 0.1);
+  border: 1px solid rgba(194, 59, 34, 0.35);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+}
+
+.apex-cart-promo-applied-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.apex-cart-promo-icon {
+  font-size: 0.95rem;
+}
+
+.apex-cart-promo-applied-text {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.apex-cart-promo-applied-code {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #F2EFE8;
+}
+
+.apex-cart-promo-applied-tag {
+  background: #C23B22;
+  color: #FFFFFF;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+
+.apex-cart-promo-remove-btn {
+  background: transparent;
+  border: none;
+  color: #8A8478;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  transition: color 0.15s ease;
+}
+
+.apex-cart-promo-remove-btn:hover {
+  color: #C23B22;
+}
+
+.apex-cart-promo-msg {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  padding: 0.3rem 0;
+  line-height: 1.3;
+}
+
+.apex-cart-promo-msg.error {
+  color: #EF4444;
+}
+
+.apex-cart-promo-msg.success {
+  color: #10B981;
+}
+
+.promo-savings-row .apex-cart-subtotal-label {
+  color: #10B981;
+}
+
+.discount-val {
+  color: #10B981;
+  font-weight: 700;
+}
+
+.total-row {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.total-row .apex-cart-subtotal-label {
+  color: #F2EFE8;
+  font-weight: 700;
+}
+
+.total-val {
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 .apex-cart-shipping-note {
   font-family: 'Inter', sans-serif;
   font-size: 0.72rem;

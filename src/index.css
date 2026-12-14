@@ -1,48 +1,38 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --white: #F2EFE8;
-  --white-rgb: 242, 239, 232;
-  --off: #D9D4C7;
-  --dim: #8A8478;
+  --white: #FFFFFF;
+  --white-rgb: 255, 255, 255;
+  --off: #EDEDED;
+  --dim: #999999;
+  --faint: #555555;
   --red: #C23B22;
   --red-rgb: 194, 59, 34;
   --red-dark: #8C2515;
-  --black: #0A0A0A;
-  --black-rgb: 10, 10, 10;
-  --ink: #141414;
-  --panel: #1A1A1A;
-  --hover-panel: #222222;
-  --border: rgba(var(--white-rgb), 0.07);
+  --black: #070707;
+  --black-rgb: 7, 7, 7;
+  --ink: #0D0D0D;
+  --panel: #121212;
+  --hover-panel: #1A1A1A;
+  --surface-glass: rgba(18, 18, 18, 0.75);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Cormorant Garamond', Georgia, serif;
 }
-
-[data-theme="light"] {
-  --white: #0A0A0A;
-  --white-rgb: 10, 10, 10;
-  --off: #333333;
-  --dim: #4A4A4A;
-  --red: #C23B22;
-  --red-rgb: 194, 59, 34;
-  --red-dark: #8C2515;
-  --black: #F4F1EB;
-  --black-rgb: 244, 241, 235;
-  --ink: #FFFFFF;
-  --panel: #EAE5D9;
-  --hover-panel: #DCD6C7;
-  --border: rgba(var(--white-rgb), 0.12);
-}
-
 
 html { scroll-behavior: smooth; }
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body { max-width: 100%; overflow-x: hidden; background: #070707; }
 section, #about, #vision, #join, #contact { overflow-x: hidden; }
 
 body {
   background: var(--black);
   color: var(--white);
-  font-family: 'Barlow', sans-serif;
-  font-weight: 300;
+  font-family: var(--sans);
+  font-weight: 400;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 body::before {

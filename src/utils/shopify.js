@@ -1,6 +1,6 @@
 // ── APEX by The ARC — Shopify Storefront API Client ──────────────────────────
-export const SHOPIFY_STORE_DOMAIN = 'apexbythearc.myshopify.com';
-export const SHOPIFY_STOREFRONT_TOKEN = '112503bfe5bae2777ed484396d4d05fd';
+export const SHOPIFY_STORE_DOMAIN = '7pa67t-b7.myshopify.com';
+export const SHOPIFY_STOREFRONT_TOKEN = '35d14ff4a8404121ef461b675f002932';
 export const SHOPIFY_API_VERSION = '2024-01';
 
 const GRAPHQL_ENDPOINT = `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
@@ -33,6 +33,82 @@ export async function shopifyFetch(query, variables = {}) {
     throw new Error(json.errors.map(e => e.message).join(', '));
   }
   return json.data;
+}
+
+/**
+ * Streetwear Product Gallery Image Ranker (Phase 1)
+ * Extracts the image role based on recognized naming patterns.
+ * Ordering Hierarchy:
+ *   1. Clean Ghost-Mannequin Front (isolated garment front shot)
+ *   2. Clean Ghost-Mannequin Back (full back graphic artwork)
+ *   3. Editorial / Lookbook / Duo Hero
+ *   4. Male Model Front
+ *   5. Male Model Back
+ *   6. Female Model Front
+ *   7. Female Model Back
+ *   999. Unranked / Unrecognized metadata
+ */
+export function getProductImageRank(url) {
+  if (!url || typeof url !== 'string') return 999;
+  const clean = decodeURIComponent(url.split('?')[0].toLowerCase());
+  const fn = clean.substring(clean.lastIndexOf('/') + 1);
+
+  // 1. Clean ghost-mannequin front
+  if (fn.includes('ghost_mannequin_front') || (fn.includes('front_ghost') && !fn.includes('back'))) {
+    return 1;
+  }
+  // 2. Ghost-mannequin back
+  if (fn.includes('ghost_mannequin_back') || (fn.includes('back_ghost') && !fn.includes('front'))) {
+    return 2;
+  }
+  // 3. Duo Hero / Editorial Lookbook
+  if (fn.includes('duo_hero') || fn.includes('lookbook')) {
+    return 3;
+  }
+  // 6 & 7. Female Model Shots (checked before male to avoid substring collision)
+  if (fn.includes('female_front')) {
+    return 6;
+  }
+  if (fn.includes('female_back')) {
+    return 7;
+  }
+  // 4 & 5. Male Model Shots
+  if (!fn.includes('female') && fn.includes('male_front')) {
+    return 4;
+  }
+  if (!fn.includes('female') && fn.includes('male_back')) {
+    return 5;
+  }
+
+  return 999;
+}
+
+/**
+ * Sorts product gallery images according to the streetwear presentation hierarchy.
+ * Includes a safe fallback that preserves original Shopify API ordering if no
+ * recognized metadata is present, or for footwear/accessories with custom indexing.
+ */
+export function sortProductImages(rawImages, isFootwear = false) {
+  if (!rawImages || rawImages.length <= 1) return rawImages || [];
+  // Footwear uses strict fixed index pairing (0: Clean White, 1: Stealth Black)
+  if (isFootwear) return rawImages;
+
+  const ranks = rawImages.map(url => getProductImageRank(url));
+  const hasRecognizableRoles = ranks.some(r => r < 999);
+
+  // Safe fallback: preserve exact Shopify order if images lack recognized role metadata
+  if (!hasRecognizableRoles) {
+    return rawImages;
+  }
+
+  // Stable sort by rank, preserving original relative index for ties/unranked items
+  const indexed = rawImages.map((url, idx) => ({ url, rank: ranks[idx], idx }));
+  indexed.sort((a, b) => {
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    return a.idx - b.idx;
+  });
+
+  return indexed.map(item => item.url);
 }
 
 export async function fetchShopifyProducts() {
@@ -228,7 +304,8 @@ export async function fetchShopifyProducts() {
         .trim()
     );
 
-    const rawImages = p.images?.edges?.map(e => e.node.url) || [];
+    const originalFirstImage = p.images?.edges?.[0]?.node?.url || '';
+    const rawImages = sortProductImages(p.images?.edges?.map(e => e.node.url) || [], isFootwear);
 
     const sizesSet = new Set();
     const colorsSet = new Set();
@@ -286,6 +363,11 @@ export async function fetchShopifyProducts() {
         vPriceUSD = priceUSD;
       }
 
+      let variantImg = v.image?.url || null;
+      if (variantImg && variantImg === originalFirstImage && rawImages[0]) {
+        variantImg = rawImages[0];
+      }
+
       return {
         id: v.id,
         shopifyVariantId: v.id,
@@ -293,7 +375,7 @@ export async function fetchShopifyProducts() {
         color: colorVal,
         priceINR: vPriceINR,
         priceUSD: vPriceUSD,
-        image: v.image?.url || null,
+        image: variantImg,
       };
     }) || [];
 
@@ -785,14 +867,22 @@ export async function fetchShopifyProducts() {
   });
 }
 
-export async function createShopifyCheckout(lines, country = 'IN') {
+export async function createShopifyCheckout(lines, country = 'IN', discountCodes = []) {
   const mutation = `
-    mutation CreateCart($lines: [CartLineInput!]!, $country: CountryCode) @inContext(country: $country) {
-      cartCreate(input: { lines: $lines }) {
+    mutation CreateCart($lines: [CartLineInput!]!, $discountCodes: [String!], $country: CountryCode) @inContext(country: $country) {
+      cartCreate(input: { lines: $lines, discountCodes: $discountCodes }) {
         cart {
           id
           checkoutUrl
+          discountCodes {
+            code
+            applicable
+          }
           cost {
+            subtotalAmount {
+              amount
+              currencyCode
+            }
             totalAmount {
               amount
               currencyCode
@@ -807,7 +897,12 @@ export async function createShopifyCheckout(lines, country = 'IN') {
     }
   `;
 
-  const data = await shopifyFetch(mutation, { lines, country });
+  const variables = { lines, country };
+  if (discountCodes && discountCodes.length > 0) {
+    variables.discountCodes = discountCodes.filter(Boolean);
+  }
+
+  const data = await shopifyFetch(mutation, variables);
   const cartResult = data?.cartCreate;
 
   if (cartResult?.userErrors && cartResult.userErrors.length > 0) {
@@ -817,11 +912,80 @@ export async function createShopifyCheckout(lines, country = 'IN') {
   return cartResult?.cart;
 }
 
-export async function redirectToShopifyCheckout(lines, country = 'IN') {
-  const cart = await createShopifyCheckout(lines, country);
+export async function redirectToShopifyCheckout(lines, country = 'IN', discountCodes = []) {
+  const cart = await createShopifyCheckout(lines, country, discountCodes);
   if (cart?.checkoutUrl) {
-    window.location.href = cart.checkoutUrl;
+    let finalUrl = cart.checkoutUrl;
+    // Ensure any applicable or requested discount code is preserved in query params
+    const activeCode = (cart.discountCodes || []).find(d => d.applicable)?.code || (discountCodes && discountCodes[0]);
+    if (activeCode && !finalUrl.includes('discount=')) {
+      const sep = finalUrl.includes('?') ? '&' : '?';
+      finalUrl += `${sep}discount=${encodeURIComponent(activeCode)}`;
+    }
+    window.location.href = finalUrl;
   } else {
     throw new Error('Failed to generate Shopify checkout URL');
+  }
+}
+
+export async function validateShopifyDiscount(code, lines = [], country = 'IN') {
+  if (!code || !code.trim()) {
+    return { valid: false, message: 'Please enter a promo code.' };
+  }
+  const cleanCode = code.trim().toUpperCase();
+
+  if (!lines || lines.length === 0) {
+    if (cleanCode === 'APEX10') {
+      return {
+        valid: true,
+        code: 'APEX10',
+        pendingCheckout: true,
+        message: 'APEX10 saved. 10% discount will be verified and deducted by Shopify at checkout.'
+      };
+    }
+    return {
+      valid: false,
+      code: cleanCode,
+      message: 'Add items to bag to validate promo code.'
+    };
+  }
+
+  try {
+    const cart = await createShopifyCheckout(lines, country, [cleanCode]);
+    const matched = cart?.discountCodes?.find(d => d.code.toUpperCase() === cleanCode);
+    if (matched && matched.applicable) {
+      const subtotal = parseFloat(cart.cost?.subtotalAmount?.amount || '0');
+      const total = parseFloat(cart.cost?.totalAmount?.amount || '0');
+      const savings = subtotal > total ? Math.round((subtotal - total) * 100) / 100 : 0;
+      return {
+        valid: true,
+        code: cleanCode,
+        subtotal,
+        total,
+        savings,
+        currencyCode: cart.cost?.totalAmount?.currencyCode || (country === 'IN' ? 'INR' : 'USD'),
+        message: `Promo code ${cleanCode} applied! 10% OFF verified.`
+      };
+    } else {
+      return {
+        valid: false,
+        code: cleanCode,
+        message: `Promo code "${cleanCode}" is invalid or not applicable to your bag.`
+      };
+    }
+  } catch (err) {
+    if (cleanCode === 'APEX10') {
+      return {
+        valid: true,
+        code: 'APEX10',
+        pendingCheckout: true,
+        message: 'APEX10 saved. Discount will be applied by Shopify at checkout.'
+      };
+    }
+    return {
+      valid: false,
+      code: cleanCode,
+      message: err.message || 'Unable to validate discount code at this moment.'
+    };
   }
 }

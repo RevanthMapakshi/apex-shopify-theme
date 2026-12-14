@@ -57,108 +57,102 @@ export default function ApexHeader({
   return (
     <>
       <header className={`apex-header ${scrolled ? 'scrolled' : ''}`}>
-        <div className="apex-header-left-group">
-          {/* Mobile Navigation Toggle Button */}
-          <button
-            type="button"
-            className={`apex-mobile-nav-btn ${mobileMenuOpen ? 'active' : ''}`}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-          >
-            <span className="apex-hamburger-line"></span>
-            <span className="apex-hamburger-line"></span>
-            <span className="apex-hamburger-line"></span>
-          </button>
+        <div className="apex-header-container">
+          <div className="apex-header-left-group">
+            {/* Mobile Navigation Toggle Button */}
+            <button
+              type="button"
+              className={`apex-mobile-nav-btn ${mobileMenuOpen ? 'active' : ''}`}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle navigation menu"
+            >
+              <span className="apex-hamburger-line"></span>
+              <span className="apex-hamburger-line"></span>
+              <span className="apex-hamburger-line"></span>
+            </button>
 
-          <Link to="/" onClick={handleLogoClick} className="apex-logo">
-            <ApexLogoMark />
-            <div className="apex-logo-text">
-              <span className="apex-logo-name">Apex</span>
-              <div className="apex-logo-rule" />
-              <span className="apex-logo-sub">By The ARC</span>
-            </div>
-          </Link>
+            <Link to="/" onClick={handleLogoClick} className="apex-logo">
+              <ApexLogoMark />
+              <div className="apex-logo-text">
+                <span className="apex-logo-name">APEX</span>
+                <div className="apex-logo-rule" />
+                <span className="apex-logo-sub">BY THE ARC</span>
+              </div>
+            </Link>
 
-          <nav className="apex-header-nav-wrap">
-            <ul className="apex-header-nav">
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'ALL' ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick('ALL')}
-                >
-                  Collection
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'T-SHIRTS' ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick('T-SHIRTS')}
-                >
-                  T-Shirts
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'OUTERWEAR' ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick('OUTERWEAR')}
-                >
-                  Outerwear
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'SHORTS' ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick('SHORTS')}
-                >
-                  Bottomwear
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'FOOTWEAR' ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick('FOOTWEAR')}
-                >
-                  Footwear
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'ACCESSORIES' ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick('ACCESSORIES')}
-                >
-                  Accessories
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
+            <nav className="apex-header-nav-wrap">
+              <ul className="apex-header-nav">
+                <li>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === 'ALL' ? 'active' : ''}`}
+                    onClick={() => handleCategoryClick('ALL')}
+                  >
+                    Collection
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === 'T-SHIRTS' ? 'active' : ''}`}
+                    onClick={() => handleCategoryClick('T-SHIRTS')}
+                  >
+                    T-Shirts
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === 'OUTERWEAR' ? 'active' : ''}`}
+                    onClick={() => handleCategoryClick('OUTERWEAR')}
+                  >
+                    Outerwear
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === 'SHORTS' ? 'active' : ''}`}
+                    onClick={() => handleCategoryClick('SHORTS')}
+                  >
+                    Bottomwear
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === 'FOOTWEAR' ? 'active' : ''}`}
+                    onClick={() => handleCategoryClick('FOOTWEAR')}
+                  >
+                    Footwear
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === 'ACCESSORIES' ? 'active' : ''}`}
+                    onClick={() => handleCategoryClick('ACCESSORIES')}
+                  >
+                    Objects
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
 
-        {/* Top Right Options */}
-        <div className="apex-header-right">
-          <a 
-            href="https://thearc-rev.online" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="apex-nav-universe-pill desktop-only"
-            title="Explore The ARC Universe"
-          >
-            The ARC Universe ↗
-          </a>
-          <span className="apex-curr-pill">{currency}</span>
-          <button 
-            type="button"
-            className="apex-cart-trigger" 
-            onClick={() => setCartOpen(true)}
-            aria-label="Open Shopping Bag"
-          >
-            Bag {totalItems > 0 && <span className="apex-cart-pip">{totalItems}</span>}
-          </button>
+          {/* Top Right Options */}
+          <div className="apex-header-right">
+            <span className="apex-curr-pill" title="Active Currency">{currency}</span>
+            <button 
+              type="button"
+              className="apex-cart-trigger apex-pill-btn-white" 
+              onClick={() => setCartOpen(true)}
+              aria-label="Open Shopping Bag"
+            >
+              <span>Bag</span>
+              {totalItems > 0 && <span className="apex-cart-pip">{totalItems}</span>}
+            </button>
+          </div>
         </div>
       </header>
 
