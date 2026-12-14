@@ -1,6 +1,6 @@
 // ── APEX by The ARC — Shopify Storefront API Client ──────────────────────────
-export const SHOPIFY_STORE_DOMAIN = 'apexbythearc.myshopify.com';
-export const SHOPIFY_STOREFRONT_TOKEN = '112503bfe5bae2777ed484396d4d05fd';
+export const SHOPIFY_STORE_DOMAIN = '7pa67t-b7.myshopify.com';
+export const SHOPIFY_STOREFRONT_TOKEN = '35d14ff4a8404121ef461b675f002932';
 export const SHOPIFY_API_VERSION = '2024-01';
 
 const GRAPHQL_ENDPOINT = `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;

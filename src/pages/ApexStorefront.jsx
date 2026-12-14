@@ -8,6 +8,8 @@ import heroGothicRoseMaleImg from '../../assets/01_gothic_rose_male_front.jpg';
 import heroGothicRoseBackImg from '../../assets/02_gothic_rose_male_back.jpg';
 import heroImperialDragonFemaleImg from '../../assets/04_imperial_dragon_female_front.jpg';
 import heroOriginsSneakerImg from '../../assets/06_the_arc_originals_sneaker.jpg';
+import heroOversizedTeesImg from '../../assets/08_oversized_tees_duo.jpg';
+import heroAccessoriesCapImg from '../../assets/09_accessories_cap.jpg';
 import './ApexStorefront.css';
 
 // Safely resolve Shopify CDN asset from Liquid window.APEX_ASSETS or live CDN fallback
@@ -52,7 +54,8 @@ const SECTION_DEFS = [
       title: 'OVERSIZED TEES',
       btnText: 'Shop T-Shirts →',
       targetCategory: 'T-SHIRTS',
-      image: 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/00_Duo_Hero_Front_Back.jpg?v=1791993388'
+      assetKey: 'heroOversizedTees',
+      fallbackImage: heroOversizedTeesImg
     }
   },
   {
@@ -66,7 +69,7 @@ const SECTION_DEFS = [
       btnText: 'Shop Outerwear →',
       targetCategory: 'OUTERWEAR',
       assetKey: 'heroGothicRoseBack',
-      fallbackImage: 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/01_Gothic_Blood_Rose_Editorial_Model_Mockup.jpg?v=1790055421'
+      fallbackImage: heroGothicRoseBackImg
     }
   },
   {
@@ -80,7 +83,7 @@ const SECTION_DEFS = [
       btnText: 'Shop Footwear →',
       targetCategory: 'FOOTWEAR',
       assetKey: 'heroOriginsSneaker',
-      fallbackImage: 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/16340475902737369818_2048.jpg?v=1788675203'
+      fallbackImage: heroOriginsSneakerImg
     }
   },
   {
@@ -93,7 +96,8 @@ const SECTION_DEFS = [
       title: 'HEADWEAR & OBJECTS',
       btnText: 'Shop Accessories →',
       targetCategory: 'ACCESSORIES',
-      image: 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/Front_1_c_2_a61d98f4-85c0-4118-8013-2babd2b8e272.jpg?v=1791365773'
+      assetKey: 'heroAccessoriesCap',
+      fallbackImage: heroAccessoriesCapImg
     }
   },
   {
@@ -334,8 +338,8 @@ const HERO_SLIDES = [
     tagline: "Wear what others can't. Limited to 50 pieces per edition. Zero restocks.",
     ctaText: 'Explore Collection ↓',
     categoryTarget: 'ALL',
-    desktopImg: getShopifyAsset('heroGothicRoseMale', 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/01_Gothic_Blood_Rose_Editorial_Model_Mockup.jpg?v=1790055421'),
-    mobileImg: getShopifyAsset('heroGothicRoseMale', 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/01_Gothic_Blood_Rose_Editorial_Model_Mockup.jpg?v=1790055421'),
+    desktopImg: getShopifyAsset('heroGothicRoseMale', heroGothicRoseMaleImg),
+    mobileImg: getShopifyAsset('heroGothicRoseMale', heroGothicRoseMaleImg),
     alt: 'APEX Gothic Blood Rose Haute Couture Bomber Jacket'
   },
   {
@@ -346,8 +350,8 @@ const HERO_SLIDES = [
     tagline: 'Hand-tailored silk lining, high-density gold bullion embroidery, and monolithic drape.',
     ctaText: 'Shop Outerwear →',
     categoryTarget: 'OUTERWEAR',
-    desktopImg: getShopifyAsset('heroImperialDragonFemale', 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/02_Sukajan_Gold_Dragon_Casablanca_Female_Model_Mockup.jpg?v=1791130251'),
-    mobileImg: getShopifyAsset('heroImperialDragonFemale', 'https://cdn.shopify.com/s/files/1/0996/5194/4767/files/02_Sukajan_Gold_Dragon_Casablanca_Female_Model_Mockup.jpg?v=1791130251'),
+    desktopImg: getShopifyAsset('heroImperialDragonFemale', heroImperialDragonFemaleImg),
+    mobileImg: getShopifyAsset('heroImperialDragonFemale', heroImperialDragonFemaleImg),
     alt: 'APEX Imperial Gold Dragon Sukajan Bomber Jacket'
   }
 ];
