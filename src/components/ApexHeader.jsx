@@ -36,7 +36,7 @@ export default function ApexHeader({
   const navigate = useNavigate();
   const { totalItems = 0, setCartOpen = () => {} } = useCart() || {};
   const currency = useUserCurrency();
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -79,8 +79,9 @@ export default function ApexHeader({
               className={`apex-mobile-nav-btn ${mobileMenuOpen ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="apex-shared-mobile-drawer"
             >
-              <span className="apex-hamburger-line"></span>
               <span className="apex-hamburger-line"></span>
               <span className="apex-hamburger-line"></span>
             </button>
@@ -167,6 +168,7 @@ export default function ApexHeader({
 
       {/* Mobile Slide-Out Drawer */}
       <div 
+        id="apex-shared-mobile-drawer"
         className={`apex-mobile-drawer-bg ${mobileMenuOpen ? 'open' : ''}`} 
         onClick={() => setMobileMenuOpen(false)}
       >

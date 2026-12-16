@@ -392,7 +392,7 @@ export default function ApexStorefront() {
   };
 
   // Header scroll detection (header stays permanently sticky while scrolling)
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20);
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
 
   useEffect(() => {
@@ -889,7 +889,7 @@ export default function ApexStorefront() {
     <div className="apex-light">
 
       {/* ── HEADER (PERMANENTLY STICKY) ── */}
-      <header className={`apex-header ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`apex-header apex-home-header ${scrolled ? 'scrolled' : ''}`}>
         <div className="apex-header-left-group">
           {/* Mobile Navigation Toggle Button (Left-Aligned) */}
           <button
@@ -897,8 +897,9 @@ export default function ApexStorefront() {
             className={`apex-mobile-nav-btn ${mobileMenuOpen ? 'active' : ''}`}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="apex-home-mobile-drawer"
           >
-            <span className="apex-hamburger-line"></span>
             <span className="apex-hamburger-line"></span>
             <span className="apex-hamburger-line"></span>
           </button>
@@ -979,10 +980,11 @@ export default function ApexStorefront() {
             </ul>
 
             {/* Audience Filter under Navigation */}
-            <div className="apex-nav-audience-filter" title="Filter by audience">
+            <div className="apex-nav-audience-filter" role="group" aria-label="Filter by audience">
               <button
                 type="button"
                 className={`apex-nav-filter-btn ${activeGender === 'ALL' ? 'active' : ''}`}
+                aria-pressed={activeGender === 'ALL'}
                 onClick={() => {
                   setActiveGender('ALL');
                   document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
@@ -993,6 +995,7 @@ export default function ApexStorefront() {
               <button
                 type="button"
                 className={`apex-nav-filter-btn ${activeGender === 'MENS' ? 'active' : ''}`}
+                aria-pressed={activeGender === 'MENS'}
                 onClick={() => {
                   setActiveGender('MENS');
                   document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
@@ -1003,6 +1006,7 @@ export default function ApexStorefront() {
               <button
                 type="button"
                 className={`apex-nav-filter-btn ${activeGender === 'WOMENS' ? 'active' : ''}`}
+                aria-pressed={activeGender === 'WOMENS'}
                 onClick={() => {
                   setActiveGender('WOMENS');
                   document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
@@ -1041,6 +1045,7 @@ export default function ApexStorefront() {
 
       {/* ── MOBILE SLIDE-OUT NAVIGATION DRAWER ── */}
       <div 
+        id="apex-home-mobile-drawer"
         className={`apex-mobile-drawer-bg ${mobileMenuOpen ? 'open' : ''}`} 
         onClick={() => setMobileMenuOpen(false)}
       >
