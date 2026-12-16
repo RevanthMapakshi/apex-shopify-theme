@@ -46,6 +46,17 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* The storefront React app fills Shopify's template section. Remove Shopify's
+   default section spacing around that section so the header starts at the top
+   edge instead of leaving a blank band above the page. */
+#MainContent:has(#root),
+.content-for-layout:has(#root),
+.shopify-section:has(#root) {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
+
 html { 
   scroll-behavior: smooth; 
   overflow-x: clip;
