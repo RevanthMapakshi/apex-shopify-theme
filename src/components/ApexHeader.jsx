@@ -14,6 +14,15 @@ export function ApexLogoMark() {
   );
 }
 
+function ApexBrandLogo() {
+  return (
+    <>
+      <img src="/assets/apex-logo-symbol.png" alt="" aria-hidden="true" className="apex-logo-symbol" />
+      <img src="/assets/apex-logo-wordmark.png" alt="APEX by The ARC" className="apex-logo-image" />
+    </>
+  );
+}
+
 export default function ApexHeader({ 
   activeCategory = 'ALL', 
   onSelectCategory,
@@ -72,12 +81,7 @@ export default function ApexHeader({
             </button>
 
             <Link to="/" onClick={handleLogoClick} className="apex-logo">
-              <ApexLogoMark />
-              <div className="apex-logo-text">
-                <span className="apex-logo-name">APEX</span>
-                <div className="apex-logo-rule" />
-                <span className="apex-logo-sub">BY THE ARC</span>
-              </div>
+              <ApexBrandLogo />
             </Link>
 
             <nav className="apex-header-nav-wrap">
@@ -164,12 +168,7 @@ export default function ApexHeader({
         <div className="apex-mobile-drawer-sheet" onClick={e => e.stopPropagation()}>
           <div className="apex-mobile-drawer-head">
             <Link to="/" onClick={handleLogoClick} className="apex-logo">
-              <ApexLogoMark />
-              <div className="apex-logo-text">
-                <span className="apex-logo-name">Apex</span>
-                <div className="apex-logo-rule" />
-                <span className="apex-logo-sub">By The ARC</span>
-              </div>
+              <ApexBrandLogo />
             </Link>
             <button 
               type="button" 

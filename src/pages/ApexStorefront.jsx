@@ -10,7 +10,6 @@ import heroImperialDragonFemaleImg from '../../assets/04_imperial_dragon_female_
 import heroOriginsSneakerImg from '../../assets/06_the_arc_originals_sneaker.jpg';
 import heroOversizedTeesImg from '../../assets/08_oversized_tees_duo.jpg';
 import heroAccessoriesCapImg from '../../assets/09_accessories_cap.jpg';
-import campaignHeroImg from '../../assets/10_campaign_hero_editorial.png';
 import './ApexStorefront.css';
 
 // Safely resolve Shopify CDN asset from Liquid window.APEX_ASSETS or live CDN fallback
@@ -20,6 +19,11 @@ const getShopifyAsset = (key, fallback) => {
   }
   return fallback;
 };
+
+const heroTileImages = [
+  '/assets/hero-industrial-streetwear-editorial.png',
+  '/assets/hero-moody-dragon-hoodie-alternate.png',
+];
 
 function stripGsm(text) {
   if (!text || typeof text !== 'string') return text;
@@ -178,6 +182,15 @@ function ApexLogoMark() {
 }
 
 /* ── Interactive Multi-Image Product Card (OWR Carousel Style) ── */
+function ApexBrandLogo() {
+  return (
+    <>
+      <img src="/assets/apex-logo-symbol.png" alt="" aria-hidden="true" className="apex-logo-symbol" />
+      <img src="/assets/apex-logo-wordmark.png" alt="APEX by The ARC" className="apex-logo-image" />
+    </>
+  );
+}
+
 function ApexProductCard({
   item,
   currency,
@@ -382,6 +395,64 @@ export default function ApexStorefront() {
 
   // Header scroll detection (header stays permanently sticky while scrolling)
   const [scrolled, setScrolled] = useState(false);
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+
+  useEffect(() => {
+    if (!window.matchMedia?.('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const trail = document.createElement('div');
+    trail.className = 'apex-cursor-trail';
+    trail.setAttribute('aria-hidden', 'true');
+    const dotCount = 18;
+    const positions = Array.from({ length: dotCount }, () => ({ x: -100, y: -100 }));
+    const dots = positions.map((_, index) => {
+      const progress = index / (dotCount - 1);
+      const size = 9 * (1 - progress * 0.88);
+      const opacity = 0.9 * (1 - progress * 0.94);
+      const dot = document.createElement('span');
+      dot.className = 'apex-cursor-trail-dot';
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.backgroundColor = `rgba(194, 59, 34, ${opacity})`;
+      if (index < 3) dot.style.boxShadow = '0 0 10px rgba(194, 59, 34, 0.45)';
+      trail.appendChild(dot);
+      return dot;
+    });
+
+    let target = { x: -100, y: -100 };
+    let frameId;
+    const handlePointerMove = (event) => {
+      target = { x: event.clientX, y: event.clientY };
+    };
+    const animateTrail = () => {
+      positions.forEach((position, index) => {
+        const destination = index === 0 ? target : positions[index - 1];
+        const easing = index === 0 ? 0.42 : 0.34;
+        position.x += (destination.x - position.x) * easing;
+        position.y += (destination.y - position.y) * easing;
+        dots[index].style.transform = `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%)`;
+      });
+      frameId = window.requestAnimationFrame(animateTrail);
+    };
+
+    document.body.appendChild(trail);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    frameId = window.requestAnimationFrame(animateTrail);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.cancelAnimationFrame(frameId);
+      trail.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(
+      () => setActiveHeroSlide((slide) => (slide + 1) % heroTileImages.length),
+      10000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [activeHeroSlide]);
 
   // Restore scroll position when returning to the storefront
   useEffect(() => {
@@ -848,12 +919,7 @@ export default function ApexStorefront() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            <ApexLogoMark />
-            <div className="apex-logo-text">
-              <span className="apex-logo-name">Apex</span>
-              <div className="apex-logo-rule" />
-              <span className="apex-logo-sub">By The ARC</span>
-            </div>
+            <ApexBrandLogo />
           </a>
 
           <nav className="apex-header-nav-wrap">
@@ -983,12 +1049,7 @@ export default function ApexStorefront() {
         <div className="apex-mobile-drawer-sheet" onClick={e => e.stopPropagation()}>
           <div className="apex-mobile-drawer-head">
             <div className="apex-logo">
-              <ApexLogoMark />
-              <div className="apex-logo-text">
-                <span className="apex-logo-name">Apex</span>
-                <div className="apex-logo-rule" />
-                <span className="apex-logo-sub">By The ARC</span>
-              </div>
+              <ApexBrandLogo />
             </div>
             <button 
               type="button" 
@@ -1143,13 +1204,45 @@ export default function ApexStorefront() {
 
       {/* ── FULL-WIDTH EDITORIAL CAMPAIGN HERO BANNER ── */}
       <section className="apex-hero-banner" id="hero">
-        <div className="apex-hero-banner-media">
-          <img 
-            src={getShopifyAsset('heroCampaignBanner', campaignHeroImg)} 
-            alt="APEX by ARC Drop 001 Editorial Campaign" 
-            className="apex-hero-banner-img"
-          />
+        <div className="apex-hero-banner-media" role="region" aria-label="Campaign images" aria-roledescription="carousel">
+          <div
+            className="apex-hero-banner-track"
+          >
+            {heroTileImages.map((image, index) => (
+              <div className={`apex-hero-banner-tile${activeHeroSlide === index ? ' active' : ''}`} key={image}>
+                <img src={image} alt="" draggable="false" className="apex-hero-banner-image" />
+              </div>
+            ))}
+          </div>
           <div className="apex-hero-banner-scrim" />
+          <button
+            type="button"
+            className="apex-hero-banner-arrow apex-hero-banner-arrow-prev"
+            aria-label="Previous campaign image"
+            onClick={() => setActiveHeroSlide((slide) => (slide - 1 + heroTileImages.length) % heroTileImages.length)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <button
+            type="button"
+            className="apex-hero-banner-arrow apex-hero-banner-arrow-next"
+            aria-label="Next campaign image"
+            onClick={() => setActiveHeroSlide((slide) => (slide + 1) % heroTileImages.length)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+          <div className="apex-hero-banner-pagination" role="group" aria-label="Choose campaign image">
+            {heroTileImages.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={`apex-hero-banner-dot${activeHeroSlide === index ? ' active' : ''}`}
+                aria-label={`Show campaign image ${index + 1}`}
+                aria-pressed={activeHeroSlide === index}
+                onClick={() => setActiveHeroSlide(index)}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Minimal Editorial Overlay */}

@@ -40,6 +40,24 @@ body {
   color: var(--ink);
 }
 
+.apex-cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.apex-cursor-trail-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .apex-light, .apex-dark {
   min-height: 100vh;
   background-color: var(--bg-page);
@@ -175,6 +193,14 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.apex-header-container {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .apex-header.scrolled {
   background: rgba(7, 7, 7, 0.95);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -194,33 +220,31 @@ body {
 .apex-header-nav-wrap {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.6rem;
 }
 
 .apex-nav-audience-filter {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 3px 5px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  margin-left: 0.5rem;
+  gap: 0.95rem;
+  padding: 0 0 0 1.4rem;
+  margin-left: 0.15rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .apex-nav-filter-btn {
   font-family: var(--sans);
-  font-size: 0.65rem;
+  position: relative;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink-muted);
   background: transparent;
   border: none;
-  border-radius: 999px;
-  padding: 3px 8px;
+  padding: 8px 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
   line-height: 1.2;
 }
 
@@ -229,19 +253,44 @@ body {
 }
 
 .apex-nav-filter-btn.active {
-  background: #FFFFFF;
-  color: #070707;
+  color: #FFFFFF;
+}
+
+.apex-nav-filter-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  background: var(--red);
 }
 
 .apex-logo {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
   color: #F2F0EB;
   user-select: none;
   cursor: pointer;
+}
+
+.apex-logo-image {
+  display: block;
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.apex-logo-symbol {
+  display: block;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
 
 .apex-logo-icon {
@@ -286,7 +335,7 @@ body {
 
 .apex-header-nav {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.05rem;
   list-style: none;
   align-items: center;
 }
@@ -295,10 +344,10 @@ body {
 .apex-nav-trigger,
 .apex-nav-link-btn {
   font-family: var(--sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--ink-secondary);
   text-decoration: none;
   background: transparent;
@@ -406,6 +455,7 @@ body {
 .apex-hero-banner {
   position: relative;
   width: 100%;
+  padding: 0;
   background: #070707;
   overflow: hidden;
   display: flex;
@@ -416,24 +466,58 @@ body {
 .apex-hero-banner-media {
   position: relative;
   width: 100%;
-  /* Match the 1919x820 widescreen ratio of the campaign image */
-  aspect-ratio: 2.34 / 1;
-  min-height: 480px;
-  max-height: calc(100vh - 65px);
+  height: auto;
+  aspect-ratio: 1920 / 819;
   overflow: hidden;
   background: #070707;
 }
 
-.apex-hero-banner-img {
+.apex-hero-banner-track {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
+}
+
+.apex-hero-banner-tile {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #111111;
+  opacity: 0;
+  transition: opacity 850ms ease;
+  pointer-events: none;
+}
+
+.apex-hero-banner-tile.active {
+  z-index: 1;
+  opacity: 1;
+}
+
+.apex-hero-banner-tile img {
+  position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.apex-hero-banner-image {
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-hero-banner-tile {
+    transition: none;
+  }
 }
 
 .apex-hero-banner-scrim {
   position: absolute;
+  z-index: 2;
   inset: 0;
   background: linear-gradient(
     180deg, 
@@ -443,6 +527,76 @@ body {
     rgba(7, 7, 7, 0.88) 100%
   );
   pointer-events: none;
+}
+
+.apex-hero-banner-arrow {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  color: #fff;
+  background: rgba(8, 8, 8, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  backdrop-filter: blur(8px);
+}
+
+.apex-hero-banner-arrow:hover {
+  background: rgba(8, 8, 8, 0.9);
+  border-color: #fff;
+}
+
+.apex-hero-banner-arrow:focus-visible,
+.apex-hero-banner-dot:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.apex-hero-banner-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.apex-hero-banner-arrow-prev { left: 1.5rem; }
+.apex-hero-banner-arrow-next { right: 1.5rem; }
+
+.apex-hero-banner-pagination {
+  position: absolute;
+  z-index: 3;
+  right: 2rem;
+  bottom: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apex-hero-banner-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.55);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.apex-hero-banner-dot.active {
+  width: 24px;
+  background: #fff;
+  border-radius: 999px;
 }
 
 /* Minimal Editorial Text Overlay */
@@ -549,7 +703,6 @@ body {
 @media (max-width: 1024px) {
   .apex-hero-banner-media {
     aspect-ratio: 16 / 9;
-    min-height: 420px;
   }
   .apex-hero-banner-overlay {
     padding: 2.25rem 2.5rem;
@@ -558,8 +711,7 @@ body {
 
 @media (max-width: 768px) {
   .apex-hero-banner-media {
-    aspect-ratio: 16 / 10;
-    min-height: 360px;
+    aspect-ratio: 4 / 3;
   }
   .apex-hero-banner-overlay {
     padding: 1.75rem 1.5rem;
@@ -3831,8 +3983,25 @@ body {
   .apex-header {
     padding: 0.85rem 1.25rem;
   }
+  .apex-header-container {
+    gap: 0.75rem;
+  }
   .apex-header-left-group {
     gap: 0.85rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .apex-header-right {
+    flex: 0 0 auto;
+    gap: 0.65rem;
+    margin-left: auto;
+  }
+  .apex-logo-image {
+    width: 132px;
+  }
+  .apex-logo-symbol {
+    width: 32px;
+    height: 32px;
   }
   .apex-header-nav,
   .apex-header-nav-wrap {
@@ -4009,17 +4178,65 @@ body {
   }
 }
 
+@media (max-width: 420px) {
+  .apex-header {
+    padding: 0.7rem 0.65rem;
+  }
+  .apex-header-container {
+    gap: 0.4rem;
+  }
+  .apex-header-left-group {
+    gap: 0.35rem;
+  }
+  .apex-logo {
+    gap: 5px;
+  }
+  .apex-logo-image {
+    width: 100px;
+  }
+  .apex-logo-symbol {
+    width: 26px;
+    height: 26px;
+  }
+  .apex-mobile-nav-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .apex-header-right {
+    gap: 0.4rem;
+  }
+  .apex-curr-pill {
+    padding: 4px 7px;
+    font-size: 0.62rem;
+  }
+  .apex-cart-trigger {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.68rem;
+  }
+}
+
 @media (max-width: 640px) {
   .apex-hero-banner-media {
-    aspect-ratio: 4 / 3;
-    min-height: 320px;
-    max-height: 60vh;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
-  .apex-hero-banner-img {
-    object-position: center 15%;
+  .apex-hero-banner-scrim {
+    display: none;
   }
   .apex-hero-banner-overlay {
+    position: relative;
+    inset: auto;
     padding: 1.5rem 1.25rem;
+  }
+  .apex-hero-banner-arrow {
+    width: 40px;
+    height: 40px;
+  }
+  .apex-hero-banner-arrow-prev { left: 0.8rem; }
+  .apex-hero-banner-arrow-next { right: 0.8rem; }
+  .apex-hero-banner-pagination {
+    right: 1rem;
+    bottom: 0.8rem;
   }
   .apex-hero-banner-title {
     font-size: 1.5rem;
