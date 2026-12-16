@@ -158,6 +158,12 @@ export const defaultCartState = {
   totalItems: 0,
   getTotal: () => 0,
   checkoutWithShopify: () => {},
+  promoCode: '',
+  promoDiscount: null,
+  promoLoading: false,
+  promoError: null,
+  applyPromoCode: async () => ({ success: false }),
+  removePromoCode: () => {},
 };
 
 export const CartContext = createContext(defaultCartState);
@@ -174,6 +180,15 @@ export function CartProvider({ children }) {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const currency = useUserCurrency();
 
+  const [promoCode, setPromoCode] = useState(() => {
+    try {
+      return localStorage.getItem('apex_promo_code') || '';
+    } catch { return ''; }
+  });
+  const [promoDiscount, setPromoDiscount] = useState(null);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState(null);
+
   const isApex = typeof window !== 'undefined' && (
     window.location.hostname.includes('myshopify.com') ||
     window.location.hostname.includes('apex') ||
@@ -183,6 +198,18 @@ export function CartProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('arc_cart', JSON.stringify(items));
   }, [items]);
+
+  useEffect(() => {
+    try {
+      if (promoCode) {
+        localStorage.setItem('apex_promo_code', promoCode);
+      } else {
+        localStorage.removeItem('apex_promo_code');
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [promoCode]);
 
   useEffect(() => {
     const fetchShopify = async () => {
@@ -205,6 +232,80 @@ export function CartProvider({ children }) {
     };
     fetchShopify();
   }, []);
+
+  const getShopifyLines = (currentItems = items) => {
+    return currentItems.map(i => {
+      let vId = i.shopifyVariantId;
+      if (!vId) {
+        const prod = products.find(p => p.id === i.productId);
+        if (prod?.parsedVariants?.[0]) {
+          vId = prod.parsedVariants[0].shopifyVariantId || prod.parsedVariants[0].id;
+        }
+      }
+      return vId ? { merchandiseId: vId, quantity: i.qty } : null;
+    }).filter(Boolean);
+  };
+
+  // Keep promo discount state aligned with current cart lines
+  useEffect(() => {
+    if (promoCode && items.length > 0) {
+      const lines = getShopifyLines();
+      if (lines.length > 0) {
+        import('../utils/shopify.js').then(({ validateShopifyDiscount }) => {
+          validateShopifyDiscount(promoCode, lines, currency === 'INR' ? 'IN' : 'US')
+            .then(res => {
+              if (res.valid) {
+                setPromoDiscount(res);
+              }
+            })
+            .catch(() => {});
+        });
+      }
+    } else if (items.length === 0) {
+      setPromoDiscount(null);
+    }
+  }, [items, currency]);
+
+  const applyPromoCode = async (code) => {
+    const raw = (code || '').trim().toUpperCase();
+    if (!raw) {
+      setPromoError('Please enter a promo code.');
+      return { success: false, message: 'Please enter a promo code.' };
+    }
+    setPromoLoading(true);
+    setPromoError(null);
+
+    try {
+      const { validateShopifyDiscount } = await import('../utils/shopify.js');
+      const lines = getShopifyLines();
+      const res = await validateShopifyDiscount(raw, lines, currency === 'INR' ? 'IN' : 'US');
+      if (res.valid) {
+        setPromoCode(res.code);
+        setPromoDiscount(res);
+        setPromoError(null);
+        setPromoLoading(false);
+        return { success: true, ...res };
+      } else {
+        setPromoError(res.message);
+        setPromoLoading(false);
+        return { success: false, ...res };
+      }
+    } catch (err) {
+      const errMsg = err.message || 'Error validating promo code.';
+      setPromoError(errMsg);
+      setPromoLoading(false);
+      return { success: false, message: errMsg };
+    }
+  };
+
+  const removePromoCode = () => {
+    setPromoCode('');
+    setPromoDiscount(null);
+    setPromoError(null);
+    try {
+      localStorage.removeItem('apex_promo_code');
+    } catch {}
+  };
 
   const addItem = (product, size = null, color = null) => {
     const chosenSize = size || (product.sizes?.length ? product.sizes[0] : null);
@@ -270,21 +371,17 @@ export function CartProvider({ children }) {
     // If running on Shopify or containing Shopify variants, redirect to Shopify Checkout
     const hasShopifyItems = items.some(i => i.shopifyVariantId || i.isShopify);
     if (hasShopifyItems || isApex) {
-      const shopifyLines = items.map(i => {
-        let vId = i.shopifyVariantId;
-        if (!vId) {
-          const prod = products.find(p => p.id === i.productId);
-          if (prod?.parsedVariants?.[0]) {
-            vId = prod.parsedVariants[0].shopifyVariantId || prod.parsedVariants[0].id;
-          }
-        }
-        return vId ? { merchandiseId: vId, quantity: i.qty } : null;
-      }).filter(Boolean);
+      const shopifyLines = getShopifyLines();
 
       if (shopifyLines.length > 0) {
         try {
           const { redirectToShopifyCheckout } = await import('../utils/shopify.js');
-          await redirectToShopifyCheckout(shopifyLines, currency === 'INR' ? 'IN' : 'US');
+          const appliedDiscounts = promoCode ? [promoCode] : [];
+          await redirectToShopifyCheckout(
+            shopifyLines,
+            currency === 'INR' ? 'IN' : 'US',
+            appliedDiscounts
+          );
           return;
         } catch (err) {
           console.warn("Shopify checkout redirection error:", err);
@@ -325,6 +422,12 @@ export function CartProvider({ children }) {
       totalItems,
       getTotal,
       checkoutWithShopify,
+      promoCode,
+      promoDiscount,
+      promoLoading,
+      promoError,
+      applyPromoCode,
+      removePromoCode,
     }}>
       {children}
     </CartContext.Provider>
