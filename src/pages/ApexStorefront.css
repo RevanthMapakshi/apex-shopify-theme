@@ -4967,6 +4967,12 @@ body {
 .apex-light .apex-hero-banner .apex-hero-banner-actions { grid-row: 1; }
 .apex-light .apex-hero-banner .apex-hero-banner-desc { color: #d6c6b7; }
 @media (min-width: 641px) {
+  .apex-light .apex-hero-banner:not(:has(.apex-campaign-lockup-group)) .apex-hero-banner-scrim {
+    background:
+      radial-gradient(ellipse at 67% 78%, rgba(22, 16, 12, .40) 0%, rgba(22, 16, 12, .25) 28%, transparent 58%),
+      linear-gradient(90deg, transparent 35%, rgba(25, 18, 14, .18) 49%, rgba(25, 18, 14, .78) 100%);
+  }
+  .apex-light .apex-campaign-lockup .apex-hero-banner-eyebrow { font-weight: 600; }
   .apex-light .apex-hero-banner .apex-hero-controls {
     top: -48px;
     right: clamp(20px, 4vw, 80px);
