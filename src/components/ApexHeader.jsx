@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../utils/useDialogFocus.js';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart, useUserCurrency } from '../context/CartContext';
@@ -38,6 +39,7 @@ export default function ApexHeader({
   const currency = useUserCurrency();
   const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileDialogRef = useDialogFocus(mobileMenuOpen, () => setMobileMenuOpen(false));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -70,7 +72,7 @@ export default function ApexHeader({
 
   return (
     <>
-      <header className={`apex-header ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`apex-header apex-shared-header ${scrolled ? 'scrolled' : ''}`}>
         <div className="apex-header-container">
           <div className="apex-header-left-group">
             {/* Mobile Navigation Toggle Button */}
@@ -90,7 +92,7 @@ export default function ApexHeader({
               <ApexBrandLogo />
             </Link>
 
-            <nav className="apex-header-nav-wrap">
+            <nav className="apex-header-nav-wrap" aria-label="Shop categories">
               <ul className="apex-header-nav">
                 <li>
                   <button
@@ -143,7 +145,7 @@ export default function ApexHeader({
                     className={`apex-nav-link-btn ${activeCategory === 'ACCESSORIES' ? 'active' : ''}`}
                     onClick={() => handleCategoryClick('ACCESSORIES')}
                   >
-                    Objects
+                    Accessories
                   </button>
                 </li>
               </ul>
@@ -169,10 +171,12 @@ export default function ApexHeader({
       {/* Mobile Slide-Out Drawer */}
       <div 
         id="apex-shared-mobile-drawer"
+        inert={!mobileMenuOpen}
+        aria-hidden={!mobileMenuOpen}
         className={`apex-mobile-drawer-bg ${mobileMenuOpen ? 'open' : ''}`} 
         onClick={() => setMobileMenuOpen(false)}
       >
-        <div className="apex-mobile-drawer-sheet" onClick={e => e.stopPropagation()}>
+        <div className="apex-mobile-drawer-sheet" ref={mobileDialogRef} role="dialog" aria-modal={mobileMenuOpen || undefined} aria-label="Shop navigation" onClick={e => e.stopPropagation()}>
           <div className="apex-mobile-drawer-head">
             <Link to="/" onClick={handleLogoClick} className="apex-logo">
               <ApexBrandLogo />

@@ -1,3 +1,5 @@
+import { supportsBomberStyling } from './styling.js';
+
 // ── APEX by The ARC — Shopify Storefront API Client ──────────────────────────
 export const SHOPIFY_STORE_DOMAIN = '7pa67t-b7.myshopify.com';
 export const SHOPIFY_STOREFRONT_TOKEN = '35d14ff4a8404121ef461b675f002932';
@@ -146,6 +148,7 @@ export async function fetchShopifyProducts() {
                 node {
                   id
                   title
+                  availableForSale
                   price {
                     amount
                     currencyCode
@@ -304,8 +307,15 @@ export async function fetchShopifyProducts() {
         .trim()
     );
 
-    const originalFirstImage = p.images?.edges?.[0]?.node?.url || '';
-    const rawImages = sortProductImages(p.images?.edges?.map(e => e.node.url) || [], isFootwear);
+    const originalImages = p.images?.edges?.map(e => e.node).filter(img => img?.url) || [];
+    const originalFirstImage = originalImages[0]?.url || '';
+    const imageMetadata = new Map(originalImages.map(img => [img.url, img.altText || '']));
+    const hasStylingViews = supportsBomberStyling(p, originalImages);
+    // Respect merchant-curated male/female editorial order for styled bombers.
+    // Preserve all existing legacy ranking behavior for other products.
+    const rawImages = hasStylingViews
+      ? originalImages.map(img => img.url)
+      : sortProductImages(originalImages.map(img => img.url), isFootwear);
 
     const sizesSet = new Set();
     const colorsSet = new Set();
@@ -334,7 +344,7 @@ export async function fetchShopifyProducts() {
         }
       });
 
-      if (!sizeVal) {
+      if (!sizeVal && !v.selectedOptions?.length && v.title !== 'Default Title') {
         const parts = v.title.split('/').map(s => s.trim());
         for (const pt of parts) {
           if (!pt.toLowerCase().includes('seam thread') && !pt.toLowerCase().includes('automatically matched')) {
@@ -371,6 +381,7 @@ export async function fetchShopifyProducts() {
       return {
         id: v.id,
         shopifyVariantId: v.id,
+        availableForSale: v.availableForSale,
         size: sizeVal,
         color: colorVal,
         priceINR: vPriceINR,
@@ -444,6 +455,7 @@ export async function fetchShopifyProducts() {
       }
       return {
         src: url,
+        altText: imageMetadata.get(url) || '',
         variantIds,
       };
     });
@@ -706,6 +718,8 @@ export async function fetchShopifyProducts() {
     else if (titleLower.includes("women's")) gender = "Women's";
     else if (titleLower.includes("(men's)") || titleLower.includes("men's")) gender = "Men's";
 
+    if (hasStylingViews) gender = 'Unisex';
+
     const COUTURE_HANDLES = new Set([
       'unisex-gothic-bomber-jacket',                                  // Model 01 Men's
       'unisex-gothic-bomber-jacket-1',                                // Model 01 Women's
@@ -759,6 +773,7 @@ export async function fetchShopifyProducts() {
       name: stripGsm(p.title || meta.title),
       category,
       gender,
+      hasStylingViews,
       sectionKey,
       priceUSD,
       priceINR,

@@ -527,3 +527,18 @@
     max-width: 100%;
   }
 }
+
+/* Bag presentation */
+.apex-cart-panel { max-width: 480px; background: #141311; border-left-color: #49453e; }
+.apex-cart-header { background: #171615; padding: 20px 24px; }
+.apex-cart-title { font: 400 32px/1 var(--serif, Georgia, serif); letter-spacing: -.03em; text-transform: none; }
+.apex-cart-close { min-width: 44px; min-height: 44px; }
+.apex-cart-empty-icon { width: 42px; height: 42px; color: #c7b7a0; opacity: 1; }
+.apex-cart-empty-text { color: #c5c1b9; }
+.apex-cart-item-img { border-radius: 0; background: #e9e7e3; object-fit: contain; }
+.apex-cart-checkout-btn { border-radius: 0; background: #eee9df; color: #161411; min-height: 48px; }
+.apex-cart-checkout-btn:hover { background: #d1bda1; }
+.apex-cart-panel :focus-visible { outline: 2px solid #c7b7a0; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .apex-cart-backdrop, .apex-cart-panel { transition: none; }
+}

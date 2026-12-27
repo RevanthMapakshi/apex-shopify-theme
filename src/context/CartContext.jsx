@@ -1,3 +1,4 @@
+import { findSelectedVariant, selectionCanBePurchased } from '../utils/variantAvailability.js';
 import { createContext, useContext, useState, useEffect } from 'react';
 
 // ── 1. CORE ARCHIVAL & WAITLIST CATALOGUE (Main Website / The ARC) ──
@@ -312,12 +313,10 @@ export function CartProvider({ children }) {
     const chosenColor = color || (product.colors?.length ? product.colors[0] : null);
     const key = [product.id, chosenSize, chosenColor].filter(Boolean).join('-');
 
+    if (!selectionCanBePurchased(product, chosenSize, chosenColor)) return false;
     let shopifyVariantId = null;
     if (product.parsedVariants && product.parsedVariants.length > 0) {
-      const match = product.parsedVariants.find(v => 
-        (!chosenSize || v.size === chosenSize) && 
-        (!chosenColor || v.color === chosenColor)
-      ) || product.parsedVariants[0];
+      const match = findSelectedVariant(product.parsedVariants, chosenSize, chosenColor);
       if (match?.shopifyVariantId || (typeof match?.id === 'string' && match.id.startsWith('gid://shopify'))) {
         shopifyVariantId = match.shopifyVariantId || match.id;
       }
@@ -385,6 +384,7 @@ export function CartProvider({ children }) {
           return;
         } catch (err) {
           console.warn("Shopify checkout redirection error:", err);
+          throw new Error('Checkout is unavailable right now. Please try again.');
         }
       }
     }

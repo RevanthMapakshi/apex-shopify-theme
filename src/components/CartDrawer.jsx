@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCart, useUserCurrency, formatPrice } from '../context/CartContext';
 import './CartDrawer.css';
 
@@ -23,17 +23,39 @@ export default function CartDrawer() {
 
   const currency = useUserCurrency();
   const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
   const [inputPromo, setInputPromo] = useState('');
+  const panelRef = useRef(null);
 
-  // Close on Escape key
+  // Keep keyboard navigation inside the open bag and restore its trigger on close.
   useEffect(() => {
+    if (!cartOpen) return undefined;
+    const previous = document.activeElement;
+    const panel = panelRef.current;
+    panel?.querySelector('button')?.focus();
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && cartOpen) {
+      if (e.key === 'Escape') {
         setCartOpen(false);
+      }
+      if (e.key === 'Tab' && panel) {
+        const controls = [...panel.querySelectorAll('button:not(:disabled), input:not(:disabled), a[href]')];
+        if (!controls.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
   }, [cartOpen, setCartOpen]);
 
   // Prevent background scroll when open
@@ -50,10 +72,11 @@ export default function CartDrawer() {
 
   const handleCheckout = async () => {
     setCheckingOut(true);
+    setCheckoutError('');
     try {
       await checkoutWithShopify();
     } catch (err) {
-      console.error('Checkout error:', err);
+      setCheckoutError(err.message || 'Checkout is unavailable right now. Please try again.');
     } finally {
       setCheckingOut(false);
     }
@@ -78,8 +101,11 @@ export default function CartDrawer() {
     >
       <div 
         className="apex-cart-panel"
+        ref={panelRef}
+        inert={!cartOpen}
         onClick={e => e.stopPropagation()}
         role="dialog"
+        aria-modal={cartOpen || undefined}
         aria-label="Shopping Bag"
       >
         {/* Header */}
@@ -102,8 +128,10 @@ export default function CartDrawer() {
         <div className="apex-cart-body">
           {items.length === 0 ? (
             <div className="apex-cart-empty">
-              <div className="apex-cart-empty-icon">🛍️</div>
-              <p className="apex-cart-empty-text">Your bag is currently empty.</p>
+              <svg className="apex-cart-empty-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M8 13h24l2 22H6l2-22Z M14 15V9a6 6 0 0 1 12 0v6" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+              <p className="apex-cart-empty-text">Your bag is empty.</p>
               <button 
                 type="button" 
                 className="apex-cart-continue-btn"
@@ -216,16 +244,6 @@ export default function CartDrawer() {
                       {promoLoading ? 'Checking...' : 'Apply'}
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    className="apex-cart-promo-hint-btn"
-                    onClick={() => {
-                      setInputPromo('APEX10');
-                      applyPromoCode('APEX10');
-                    }}
-                  >
-                    <span>⚡ Available code:</span> <strong>APEX10</strong> (Tap to apply 10% OFF)
-                  </button>
                 </form>
               )}
 
@@ -280,6 +298,7 @@ export default function CartDrawer() {
             >
               {checkingOut ? 'Directing to Checkout...' : 'Proceed to Checkout →'}
             </button>
+            {checkoutError && <p role="alert" className="apex-cart-promo-msg error">{checkoutError}</p>}
           </div>
         )}
       </div>

@@ -1,5 +1,10 @@
+import { findSelectedVariant, selectionCanBePurchased } from '../utils/variantAvailability.js';
 import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import {
+  STYLING_OPTIONS, filterStylingImages, hasBothStylingLooks, imageSrc,
+  imagesForVariantColor, productEntryStylingLook,
+} from '../utils/styling.js';
 import { useCart, formatPrice, useUserCurrency } from '../context/CartContext';
 import ApexHeader from '../components/ApexHeader';
 import './ApexStorefront.css';
@@ -115,6 +120,9 @@ function parseProductDescription(rawDesc) {
 export default function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const requestedLook = productEntryStylingLook(new URLSearchParams(location.search).get('styling'));
+  const [stylingLook, setStylingLook] = useState(requestedLook);
   const { products = [], loadingProducts = false, addItem = () => {}, promoCode = '' } = useCart() || {};
   const currency = useUserCurrency();
   
@@ -144,7 +152,12 @@ export default function ProductPage() {
         setProduct(p);
         const initialColor = p.colors?.[0] || '';
         setSelectedColor(initialColor);
-        const initImg = (p.colorImages && initialColor && p.colorImages[initialColor]) || p.image;
+        const initialGallery = p.hasStylingViews
+          ? imagesForVariantColor(p.images, p.parsedVariants, initialColor)
+          : [];
+        const initialLead = filterStylingImages(initialGallery, requestedLook)[0];
+        const initImg = imageSrc(initialLead)
+          || (p.colorImages && initialColor && p.colorImages[initialColor]) || p.image;
         setMainImage(initImg);
         if (p.sizes && p.sizes.length > 0) {
           setSelectedSize(p.sizes[0]);
@@ -156,6 +169,10 @@ export default function ProductPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [id]);
+
+  useEffect(() => {
+    setStylingLook(requestedLook);
+  }, [id, requestedLook]);
 
   if (loadingProducts) {
     return (
@@ -187,18 +204,25 @@ export default function ProductPage() {
     );
   }
 
-  let allImages = product.images ? product.images.map(img => img?.src || img) : [product.image];
-  if (product.images && product.parsedVariants && selectedColor) {
-    const matchingVariant = product.parsedVariants.find(v => v.color === selectedColor);
-    if (matchingVariant) {
-      const filtered = product.images
-        .filter(img => img.variantIds && img.variantIds.includes(matchingVariant.id))
-        .map(img => img.src);
-      if (filtered.length > 0) {
-        allImages = filtered;
-      }
-    }
-  }
+  const selectedVariant = findSelectedVariant(product.parsedVariants, selectedSize, selectedColor);
+  const canPurchase = selectionCanBePurchased(product, selectedSize, selectedColor);
+
+  const originalGallery = product.images || [product.image];
+  const colorGallery = imagesForVariantColor(originalGallery, product.parsedVariants, selectedColor);
+  const canSwitchStyling = product.hasStylingViews && hasBothStylingLooks(colorGallery);
+  const galleryEntries = canSwitchStyling
+    ? filterStylingImages(colorGallery, stylingLook)
+    : colorGallery;
+  const allImages = galleryEntries.map(imageSrc).filter(Boolean);
+  const displayedImage = canSwitchStyling && !allImages.includes(mainImage)
+    ? allImages[0] : mainImage;
+  const mainAlt = galleryEntries.find(img => imageSrc(img) === displayedImage)?.altText;
+
+  const handleStylingSelect = (look) => {
+    setStylingLook(look);
+    const lead = filterStylingImages(colorGallery, look)[0];
+    if (lead) setMainImage(imageSrc(lead));
+  };
 
   const handleColorSelect = (c) => {
     setSelectedColor(c);
@@ -234,7 +258,7 @@ export default function ProductPage() {
       hasError = true;
     }
     
-    if (hasError) return;
+    if (hasError || !canPurchase) return;
 
     addItem(product, selectedSize, selectedColor);
   };
@@ -251,13 +275,10 @@ export default function ProductPage() {
       setTimeout(() => setColorError(false), 2000);
       hasError = true;
     }
-    if (hasError) return;
+    if (hasError || !canPurchase) return;
 
     if (product.parsedVariants) {
-      const match = product.parsedVariants.find(v => 
-        (!selectedSize || v.size === selectedSize) && 
-        (!selectedColor || v.color === selectedColor)
-      );
+      const match = selectedVariant;
       const vId = match?.shopifyVariantId || (typeof match?.id === 'string' && match.id.startsWith('gid://shopify') ? match.id : null);
       if (vId) {
         try {
@@ -313,17 +334,35 @@ export default function ProductPage() {
         {/* Left Col: Images */}
         <div className="product-gallery-section">
           <div className="product-gallery">
+            {canSwitchStyling && (
+              <div className="product-styling-switch">
+                <div className="product-styling-kicker">Unisex</div>
+                <div className="product-styling-options" role="group" aria-label="View jacket styling">
+                  {STYLING_OPTIONS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={stylingLook === value}
+                      onClick={() => handleStylingSelect(value)}
+                      className={`product-styling-option ${stylingLook === value ? 'active' : ''}`}
+                    >{label}</button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="main-image-container">
-              <img src={mainImage} alt={product.name} className="main-image" />
+              <img src={displayedImage} alt={mainAlt || product.name} className="main-image" />
             </div>
             {allImages.length > 1 && (
               <div className="thumbnail-list">
                 {allImages.map((img, idx) => (
                   <button 
                     key={idx} 
-                    className={`thumbnail-btn ${mainImage === img ? 'active' : ''}`}
+                    type="button"
+                    className={`thumbnail-btn ${displayedImage === img ? 'active' : ''}`}
                     onClick={() => setMainImage(img)}
-                    aria-label={`View photo ${idx + 1}`}
+                    aria-pressed={displayedImage === img}
+                    aria-label={galleryEntries.find(entry => imageSrc(entry) === img)?.altText || `View photo ${idx + 1}`}
                   >
                     <img src={img} alt={`Thumbnail ${idx}`} loading="lazy" />
                   </button>
@@ -335,7 +374,7 @@ export default function ProductPage() {
 
         {/* Right Col: Details, Options, Actions & Accordions */}
         <div className="product-details">
-          <div className="product-category-label">{product.category}</div>
+          <div className="product-category-label">{product.category}{product.hasStylingViews ? ' · Unisex' : ''}</div>
           <h1 className="product-title">{product.name}</h1>
           <div className="product-price">{formatPrice(product, currency)}</div>
 
@@ -360,6 +399,8 @@ export default function ProductPage() {
                   {product.colors.map(c => (
                     <button
                       key={c}
+                      type="button"
+                      aria-pressed={selectedColor === c}
                       className={`option-btn ${selectedColor === c ? 'selected' : ''}`}
                       onClick={() => handleColorSelect(c)}
                     >
@@ -379,6 +420,8 @@ export default function ProductPage() {
                   {product.sizes.map(s => (
                     <button
                       key={s}
+                      type="button"
+                      aria-pressed={selectedSize === s}
                       className={`option-btn ${selectedSize === s ? 'selected' : ''}`}
                       onClick={() => { setSelectedSize(s); setSizeError(false); }}
                     >
@@ -407,24 +450,26 @@ export default function ProductPage() {
                }}>
                  Join Waitlist
                </button>
+            ) : !canPurchase ? (
+              <button className="add-to-cart-btn" disabled>Sold out</button>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="product-action-stack">
+                <button className="add-to-cart-btn" onClick={handleAddToCart}>
+                  Add to Bag
+                </button>
                 <button
                   className="add-to-cart-btn instant-buy"
                   onClick={handleInstantBuy}
                 >
-                  Instant Buy Now →
-                </button>
-                <button className="add-to-cart-btn" onClick={handleAddToCart}>
-                  + Add to Bag
+                  Buy Now →
                 </button>
               </div>
             )}
           </div>
           
           <div className="product-trust">
-             <div className="trust-row"><span className="trust-icon">✦</span> 50 Pieces Worldwide // Zero Restocks</div>
-             <div className="trust-row"><span className="trust-icon">🔒</span> Encrypted Checkout // Pan-India Priority</div>
+             <div className="trust-row"><a href="/refunds">Shipping &amp; returns</a></div>
+             <div className="trust-row"><a href="/contact">Contact concierge</a></div>
           </div>
 
           {/* ── MINIMAL ARCHITECTURAL ACCORDIONS ── */}

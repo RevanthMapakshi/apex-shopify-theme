@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../utils/useDialogFocus.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart, useUserCurrency, formatPrice } from '../context/CartContext';
@@ -10,6 +11,10 @@ import heroImperialDragonFemaleImg from '../../assets/04_imperial_dragon_female_
 import heroOriginsSneakerImg from '../../assets/06_the_arc_originals_sneaker.jpg';
 import heroOversizedTeesImg from '../../assets/08_oversized_tees_duo.jpg';
 import heroAccessoriesCapImg from '../../assets/09_accessories_cap.jpg';
+import {
+  filterStylingImages, imagesForVariantColor, imageSrc, cardStylingLook,
+  stylingProductPath,
+} from '../utils/styling.js';
 import './ApexStorefront.css';
 
 // Safely resolve Shopify CDN asset from Liquid window.APEX_ASSETS or live CDN fallback
@@ -23,6 +28,10 @@ const getShopifyAsset = (key, fallback) => {
 const heroTileImages = [
   getShopifyAsset('heroSlideIndustrial', '/assets/hero-industrial-streetwear-editorial.png'),
   getShopifyAsset('heroSlideDragon', '/assets/hero-moody-dragon-hoodie-alternate.png'),
+];
+const heroMobileImages = [
+  getShopifyAsset('heroSlideIndustrialMobile', '/assets/apex-campaign-001-mobile.webp'),
+  getShopifyAsset('heroSlideDragonMobile', '/assets/apex-campaign-002-mobile.webp'),
 ];
 
 function stripGsm(text) {
@@ -196,9 +205,16 @@ function ApexProductCard({
   currency,
   activeColor,
   activeImage,
+  activeGender,
 }) {
   const navigate = useNavigate();
+  const stylingLook = cardStylingLook(activeGender, item.hasStylingViews);
   const images = React.useMemo(() => {
+    if (item.hasStylingViews) {
+      const colorImages = imagesForVariantColor(item.images, item.parsedVariants, activeColor);
+      const styled = filterStylingImages(colorImages, stylingLook).map(imageSrc);
+      if (styled.length) return [...new Set(styled)];
+    }
     const list = [];
     if (activeImage) list.push(activeImage);
     if (item.images && item.images.length > 0) {
@@ -210,25 +226,25 @@ function ApexProductCard({
       });
     }
     return list.length > 0 ? list : [item.image];
-  }, [activeImage, item.images, item.image]);
+  }, [activeColor, activeImage, item.hasStylingViews, item.images, item.parsedVariants, item.image, stylingLook]);
 
   const [currentIdx, setCurrentIdx] = React.useState(0);
   const touchStartX = React.useRef(null);
   const touchStartY = React.useRef(null);
 
-  // Reset to index 0 whenever selected color changes
+  // Start with the editorial lead whenever color or styling look changes.
   React.useEffect(() => {
     setCurrentIdx(0);
-  }, [activeColor]);
+  }, [activeColor, stylingLook]);
 
   const handlePrev = (e) => {
     e.stopPropagation();
-    setCurrentIdx(prev => (prev === 0 ? images.length - 1 : prev - 1));
+    setCurrentIdx(prev => (prev + images.length - 1) % images.length);
   };
 
   const handleNext = (e) => {
     e.stopPropagation();
-    setCurrentIdx(prev => (prev === images.length - 1 ? 0 : prev + 1));
+    setCurrentIdx(prev => (prev + 1) % images.length);
   };
 
   const handleTouchStart = (e) => {
@@ -259,33 +275,36 @@ function ApexProductCard({
     } catch (e) {
       // ignore
     }
+    const path = stylingProductPath(productHandle, stylingLook, item.hasStylingViews);
     if (typeof window !== 'undefined' && window.location.hostname.includes('myshopify.com')) {
-      window.location.href = `/products/${productHandle}`;
+      window.location.href = path;
     } else {
-      navigate(`/products/${productHandle}`);
+      navigate(path);
     }
   };
 
-  const displayedImage = images[currentIdx] || activeImage || item.image;
+  const visibleIdx = currentIdx < images.length ? currentIdx : 0;
+  const displayedImage = images[visibleIdx] || activeImage || item.image;
+  const displayedAlt = item.images?.find(img => imageSrc(img) === displayedImage)?.altText;
 
   return (
     <div 
       className="apex-garment-card" 
-      onClick={handleCardClick}
     >
       {/* Media Wrapper with Multi-Image Swipe Carousel (OWR style) */}
       <div 
         className="apex-garment-card-media"
+        onClick={handleCardClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         <img 
           src={displayedImage} 
-          alt={`${item.name} view ${currentIdx + 1}`} 
+          alt={displayedAlt || `${item.name} view ${visibleIdx + 1}`}
           className="apex-garment-img-primary" 
           loading="lazy" 
         />
-        {currentIdx === 0 && images.length > 1 && (
+        {visibleIdx === 0 && images.length > 1 && (
           <img
             src={images[1]}
             alt={`${item.name} alternate view`}
@@ -321,10 +340,10 @@ function ApexProductCard({
         {/* Carousel Pagination Indicator Dots (OWR Minimalist) */}
         {images.length > 1 && (
           <div className="apex-card-carousel-dots" aria-hidden="true">
-            {images.slice(0, 6).map((_, idx) => (
-              <span 
+            {images.slice(0, item.hasStylingViews ? images.length : 6).map((_, idx) => (
+              <span
                 key={idx}
-                className={`apex-card-carousel-dot ${currentIdx === idx ? 'active' : ''}`}
+                className={`apex-card-carousel-dot ${visibleIdx === idx ? 'active' : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   setCurrentIdx(idx);
@@ -337,15 +356,13 @@ function ApexProductCard({
 
       {/* Card Body (OWR Minimalist Stack) */}
       <div className="apex-garment-card-body">
-        <h3 
-          className="apex-garment-card-title" 
-          title={item.name}
-          onClick={handleCardClick}
-        >
-          {formatCardTitle(item.name) || stripGsm(item.name)}
+        <h3 className="apex-garment-card-title">
+          <button type="button" className="apex-card-title-link" onClick={handleCardClick} title={item.name}>
+            {formatCardTitle(item.name) || stripGsm(item.name)}
+          </button>
         </h3>
+        {item.hasStylingViews && <div className="apex-card-unisex-label">Unisex</div>}
         <div className="apex-garment-card-price">{formatPrice(item, currency)}</div>
-        <div className="apex-promo-badge">Use APEX10 for 10% OFF</div>
       </div>
     </div>
   );
@@ -443,15 +460,6 @@ export default function ApexStorefront() {
     };
   }, []);
 
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(
-      () => setActiveHeroSlide((slide) => (slide + 1) % heroTileImages.length),
-      10000,
-    );
-    return () => window.clearTimeout(timer);
-  }, [activeHeroSlide]);
-
   // Restore scroll position when returning to the storefront
   useEffect(() => {
     try {
@@ -508,6 +516,7 @@ export default function ApexStorefront() {
 
   // Mobile Navigation Drawer & Grid View State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileDialogRef = useDialogFocus(mobileMenuOpen, () => setMobileMenuOpen(false));
   const [mobileGridCols, setMobileGridCols] = useState(2); // 2-column default for mobile
 
   // Wishlist state (persisted to localStorage)
@@ -629,6 +638,8 @@ export default function ApexStorefront() {
       return catUpper === activeCategory;
     });
   }, [genderFilteredProducts, activeCategory]);
+
+  const showsBomberStyling = filteredProducts.some(p => p.hasStylingViews);
 
   const getProductColor = (item) => {
     return selectedColors[item.id] || item.colors?.[0] || null;
@@ -881,6 +892,7 @@ export default function ApexStorefront() {
         openProductDetail={openProductDetail}
         activeColor={currentColor}
         activeImage={activeImage}
+        activeGender={activeGender}
       />
     );
   };
@@ -921,100 +933,28 @@ export default function ApexStorefront() {
             <ApexBrandLogo />
           </a>
 
-          <nav className="apex-header-nav-wrap">
+          <nav className="apex-header-nav-wrap" aria-label="Shop categories">
             <ul className="apex-header-nav">
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'ALL' ? 'active' : ''}`}
-                  onClick={() => handleNavCategory('ALL')}
-                >
-                  Collection
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'T-SHIRTS' ? 'active' : ''}`}
-                  onClick={() => handleNavCategory('T-SHIRTS')}
-                >
-                  T-Shirts
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'OUTERWEAR' ? 'active' : ''}`}
-                  onClick={() => handleNavCategory('OUTERWEAR')}
-                >
-                  Outerwear
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'SHORTS' ? 'active' : ''}`}
-                  onClick={() => handleNavCategory('SHORTS')}
-                >
-                  Bottomwear
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'FOOTWEAR' ? 'active' : ''}`}
-                  onClick={() => handleNavCategory('FOOTWEAR')}
-                >
-                  Footwear
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  className={`apex-nav-link-btn ${activeCategory === 'ACCESSORIES' ? 'active' : ''}`}
-                  onClick={() => handleNavCategory('ACCESSORIES')}
-                >
-                  Accessories
-                </button>
-              </li>
+              {[
+                ['ALL', 'Collection'],
+                ['T-SHIRTS', 'Tees'],
+                ['OUTERWEAR', 'Outerwear'],
+                ['SHORTS', 'Bottomwear'],
+                ['FOOTWEAR', 'Footwear'],
+                ['ACCESSORIES', 'Accessories'],
+              ].map(([category, label]) => (
+                <li key={category}>
+                  <button
+                    type="button"
+                    className={`apex-nav-link-btn ${activeCategory === category ? 'active' : ''}`}
+                    aria-pressed={activeCategory === category}
+                    onClick={() => handleNavCategory(category)}
+                  >
+                    {label}
+                  </button>
+                </li>
+              ))}
             </ul>
-
-            {/* Audience Filter under Navigation */}
-            <div className="apex-nav-audience-filter" role="group" aria-label="Filter by audience">
-              <button
-                type="button"
-                className={`apex-nav-filter-btn ${activeGender === 'ALL' ? 'active' : ''}`}
-                aria-pressed={activeGender === 'ALL'}
-                onClick={() => {
-                  setActiveGender('ALL');
-                  document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                All
-              </button>
-              <button
-                type="button"
-                className={`apex-nav-filter-btn ${activeGender === 'MENS' ? 'active' : ''}`}
-                aria-pressed={activeGender === 'MENS'}
-                onClick={() => {
-                  setActiveGender('MENS');
-                  document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                Men
-              </button>
-              <button
-                type="button"
-                className={`apex-nav-filter-btn ${activeGender === 'WOMENS' ? 'active' : ''}`}
-                aria-pressed={activeGender === 'WOMENS'}
-                onClick={() => {
-                  setActiveGender('WOMENS');
-                  document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                Women
-              </button>
-            </div>
           </nav>
         </div>
 
@@ -1046,10 +986,12 @@ export default function ApexStorefront() {
       {/* ── MOBILE SLIDE-OUT NAVIGATION DRAWER ── */}
       <div 
         id="apex-home-mobile-drawer"
+        inert={!mobileMenuOpen}
+        aria-hidden={!mobileMenuOpen}
         className={`apex-mobile-drawer-bg ${mobileMenuOpen ? 'open' : ''}`} 
         onClick={() => setMobileMenuOpen(false)}
       >
-        <div className="apex-mobile-drawer-sheet" onClick={e => e.stopPropagation()}>
+        <div className="apex-mobile-drawer-sheet" ref={mobileDialogRef} role="dialog" aria-modal={mobileMenuOpen || undefined} aria-label="Shop navigation" onClick={e => e.stopPropagation()}>
           <div className="apex-mobile-drawer-head">
             <div className="apex-logo">
               <ApexBrandLogo />
@@ -1213,11 +1155,20 @@ export default function ApexStorefront() {
           >
             {heroTileImages.map((image, index) => (
               <div className={`apex-hero-banner-tile${activeHeroSlide === index ? ' active' : ''}`} key={image}>
-                <img src={image} alt="" draggable="false" className="apex-hero-banner-image" />
+                <picture>
+                  <source media="(max-width: 640px)" srcSet={heroMobileImages[index]} />
+                  <img src={image} alt="" draggable="false" className="apex-hero-banner-image" fetchPriority={index === 0 ? 'high' : 'auto'} />
+                </picture>
               </div>
             ))}
           </div>
           <div className="apex-hero-banner-scrim" />
+
+        </div>
+
+        {/* Editorial caption */}
+        <div className="apex-hero-banner-overlay">
+          <div className="apex-hero-controls" aria-label="Campaign controls">
           <button
             type="button"
             className="apex-hero-banner-arrow apex-hero-banner-arrow-prev"
@@ -1246,15 +1197,12 @@ export default function ApexStorefront() {
               />
             ))}
           </div>
-        </div>
-
-        {/* Minimal Editorial Overlay */}
-        <div className="apex-hero-banner-overlay">
+          </div>
           <div className="apex-hero-banner-content">
-            <span className="apex-hero-banner-eyebrow">DROP 001 // EDITORIAL</span>
+            <span className="apex-hero-banner-eyebrow">APEX by THE ARC / Collection 001</span>
             <h1 className="apex-hero-banner-title">WEAR WHAT OTHERS CAN'T.</h1>
             <p className="apex-hero-banner-desc">
-              Architectural silhouettes · Heavyweight organic cotton · Zero restocks
+              Explore graphic tees and statement outerwear from Collection 001.
             </p>
             <div className="apex-hero-banner-actions">
               <button
@@ -1265,32 +1213,37 @@ export default function ApexStorefront() {
                 }}
                 className="apex-btn apex-btn-primary"
               >
-                Shop The Drop →
+                Shop Collection 001 →
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── HORIZONTAL SCROLLING ANNOUNCEMENT TICKER ── */}
-      <div className="apex-ticker-bar" aria-label="Store Announcements">
-        <div className="apex-ticker-track">
-          {[...Array(4)].map((_, i) => (
-            <React.Fragment key={i}>
-              <span className="apex-ticker-item">LIMITED QUANTITIES</span>
-              <span className="ticker-dot">✦</span>
-              <span className="apex-ticker-item">ZERO RESTOCKS</span>
-              <span className="ticker-dot">✦</span>
-              <span className="apex-ticker-item">CRAFTED FOR INDIVIDUALITY</span>
-              <span className="ticker-dot">✦</span>
-              <span className="apex-ticker-item">PAN-INDIA SHIPPING</span>
-              <span className="ticker-dot">✦</span>
-              <span className="apex-ticker-item">SECURE CHECKOUT</span>
-              <span className="ticker-dot">✦</span>
-            </React.Fragment>
+      <section className="apex-category-index" aria-labelledby="category-index-title">
+        <div className="apex-category-index-head">
+          <div>
+            <p className="apex-index-kicker">Collection 001</p>
+            <h2 id="category-index-title">Shop by category</h2>
+          </div>
+        </div>
+        <div className="apex-category-index-grid">
+          {[
+            ['T-SHIRTS', 'Tees', 'heroOversizedTees', heroOversizedTeesImg],
+            ['OUTERWEAR', 'Outerwear', 'heroGothicRoseBack', heroGothicRoseBackImg],
+            ['FOOTWEAR', 'Footwear', 'heroOriginsSneaker', heroOriginsSneakerImg],
+            ['ACCESSORIES', 'Accessories', 'heroAccessoriesCap', heroAccessoriesCapImg],
+          ].map(([category, label, asset, fallback], index) => (
+            <button type="button" className="apex-category-index-card" key={category}
+              onClick={() => handleNavCategory(category)}>
+              <img src={getShopifyAsset(asset, fallback)} alt="" loading="lazy" />
+              <span className="apex-category-index-caption">
+                <span><small>0{index + 1}</small>{label}</span><span aria-hidden="true">↗</span>
+              </span>
+            </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* ── WARDROBE CATALOGUE & MINIMAL CATEGORY FILTER ── */}
       <section className="apex-section" id="wardrobe">
@@ -1341,10 +1294,12 @@ export default function ApexStorefront() {
             </button>
           </div>
 
-          <div className="apex-minimal-gender-tabs">
+          <div className={`apex-minimal-gender-tabs ${showsBomberStyling ? 'apex-styling-tabs' : ''}`}
+            role="group" aria-label={showsBomberStyling ? 'Shop by styling look' : 'Filter by audience'}>
             <button
               type="button"
               className={`apex-gender-mini-tab ${activeGender === 'ALL' ? 'active' : ''}`}
+              aria-pressed={activeGender === 'ALL'}
               onClick={() => setActiveGender('ALL')}
             >
               All ({streetwearProducts.length})
@@ -1352,16 +1307,18 @@ export default function ApexStorefront() {
             <button
               type="button"
               className={`apex-gender-mini-tab ${activeGender === 'MENS' ? 'active' : ''}`}
+              aria-pressed={activeGender === 'MENS'}
               onClick={() => setActiveGender('MENS')}
             >
-              Men's ({mensCount})
+              {showsBomberStyling ? 'Men’s Looks' : "Men's"} ({mensCount})
             </button>
             <button
               type="button"
               className={`apex-gender-mini-tab ${activeGender === 'WOMENS' ? 'active' : ''}`}
+              aria-pressed={activeGender === 'WOMENS'}
               onClick={() => setActiveGender('WOMENS')}
             >
-              Women's ({womensCount})
+              {showsBomberStyling ? 'Women’s Looks' : "Women's"} ({womensCount})
             </button>
           </div>
         </div>
@@ -1420,35 +1377,6 @@ export default function ApexStorefront() {
               if (secProds.length === 0) return null;
               return (
                 <React.Fragment key={sec.key}>
-                  {/* Category Showcase Banner immediately BEFORE section products (OWR Style) */}
-                  {sec.banner && (
-                    <div className="apex-inter-section-showcase">
-                      <div 
-                        className="apex-inter-showcase-bg" 
-                        style={{ 
-                          backgroundImage: `url(${sec.banner.assetKey ? getShopifyAsset(sec.banner.assetKey, sec.banner.fallbackImage) : sec.banner.image})` 
-                        }}
-                      >
-                        <div className="apex-inter-showcase-overlay" />
-                        <div className="apex-inter-showcase-content">
-                          <span className="apex-inter-showcase-pill">{sec.banner.pill}</span>
-                          <h3 className="apex-inter-showcase-title">{sec.banner.title}</h3>
-                          {sec.banner.desc && <p className="apex-inter-showcase-desc">{sec.banner.desc}</p>}
-                          <button
-                            type="button"
-                            className="apex-inter-showcase-btn"
-                            onClick={() => {
-                              setActiveCategory(sec.banner.targetCategory);
-                              document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
-                            }}
-                          >
-                            {sec.banner.btnText}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
                   <div className="apex-catalogue-section" id={`section-${sec.key}`}>
                     {/* Clean Editorial Section Header (OWR Style) */}
                     <div className="apex-editorial-row-head">
@@ -1545,6 +1473,11 @@ export default function ApexStorefront() {
               </p>
             </div>
 
+            <div className="apex-material-study">
+              <img src={getShopifyAsset('textileStudy', '/assets/apex-textile-study-001.webp')}
+                alt="Editorial study of folded dark textiles and metal zipper hardware" loading="lazy" />
+              <span>Textile study / 001</span>
+            </div>
             <div className="apex-manifesto-grid">
               {MANIFESTO_ITEMS.map(mat => (
                 <div className="apex-manifesto-card" key={mat.id}>

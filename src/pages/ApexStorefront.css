@@ -1951,6 +1951,7 @@ body {
 
 .apex-section#wardrobe {
   padding-top: clamp(2.5rem, 4vw, 4rem);
+  scroll-margin-top: 84px;
 }
 
 @media (max-width: 600px) {
@@ -1964,7 +1965,7 @@ body {
   }
 }
 
-/* ── Minimal Luxury Filter Bar (GENRAGE & Grok Inspired Sticky Pill Bar) ── */
+/* ── Minimal Luxury Filter Bar (in normal document flow) ── */
 .apex-minimal-filter-bar {
   display: flex;
   justify-content: space-between;
@@ -1974,8 +1975,7 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-wrap: wrap;
   gap: 1rem;
-  position: sticky;
-  top: 76px;
+  position: relative;
   background: rgba(7, 7, 7, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -4024,8 +4024,8 @@ body {
   .apex-header.apex-home-header {
     margin-bottom: -60px;
   }
-  .apex-minimal-filter-bar {
-    top: 60px;
+  .apex-section#wardrobe {
+    scroll-margin-top: 70px;
   }
   .desktop-only {
     display: none !important;
@@ -4307,8 +4307,8 @@ body {
     padding: 0.5rem 0.85rem;
     font-size: 0.68rem;
   }
-  .apex-minimal-filter-bar {
-    top: 54px;
+  .apex-section#wardrobe {
+    scroll-margin-top: 64px;
   }
 }
 
@@ -4570,3 +4570,351 @@ body {
   }
 }
 
+
+/* Styling controls share the existing audience tabs, not the inventory. */
+.apex-styling-tabs {
+  flex-wrap: wrap;
+}
+.apex-styling-tabs .apex-gender-mini-tab {
+  min-height: 44px;
+  color: #D1D1D5;
+}
+.apex-styling-tabs .apex-gender-mini-tab.active {
+  color: #FFFFFF;
+}
+.apex-styling-tabs .apex-gender-mini-tab:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 3px;
+}
+.apex-card-unisex-label {
+  color: #B7B7BC;
+  font: 500 0.66rem/1.35 var(--mono, 'DM Mono', monospace);
+  margin-block: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 640px) {
+  .apex-styling-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 0.75fr 1fr 1.1fr;
+  }
+  .apex-styling-tabs .apex-gender-mini-tab {
+    min-width: 0;
+    padding: 0.4rem 0.2rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
+/* Collection 001 editorial presentation */
+.apex-light .apex-hero-banner {
+  display: block;
+  background: #101010;
+  border-bottom: 1px solid #353330;
+}
+.apex-light .apex-hero-banner-media {
+  aspect-ratio: 1920 / 819;
+  max-height: 68vh;
+}
+.apex-light .apex-hero-banner-image {
+  object-fit: cover;
+  object-position: center;
+}
+.apex-light .apex-hero-banner-scrim {
+  display: block;
+  background: linear-gradient(180deg, transparent 65%, rgba(0,0,0,.23));
+}
+.apex-light .apex-hero-banner-overlay {
+  position: relative;
+  padding: clamp(24px, 3.2vw, 56px) clamp(20px, 4vw, 80px);
+  pointer-events: auto;
+}
+.apex-light .apex-hero-banner-content {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px 32px;
+}
+.apex-light .apex-hero-banner-eyebrow {
+  grid-column: 1 / -1;
+  color: #c7b7a0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .16em;
+}
+.apex-light .apex-hero-banner-title {
+  grid-column: 1;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(38px, 5.6vw, 100px);
+  line-height: .94;
+  letter-spacing: -.045em;
+  color: #f1eee8;
+}
+.apex-light .apex-hero-banner-desc {
+  grid-column: 1;
+  color: #c1bdb5;
+  font-size: clamp(14px, 1.1vw, 18px);
+  line-height: 1.5;
+}
+.apex-light .apex-hero-banner-actions {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  margin: 0 0 3px;
+}
+.apex-light .apex-hero-banner-actions .apex-btn {
+  border-radius: 0 !important;
+  background: #eee9df !important;
+  border-color: #eee9df !important;
+  color: #161411 !important;
+  min-height: 48px;
+  box-shadow: none;
+  font-size: 12px !important;
+  letter-spacing: .08em !important;
+}
+.apex-light .apex-hero-banner-actions .apex-btn:hover {
+  background: #d1bda1 !important;
+  border-color: #d1bda1 !important;
+  transform: none;
+}
+.apex-light .apex-hero-banner-arrow {
+  top: auto;
+  bottom: 18px;
+  transform: none;
+  width: 44px;
+  height: 44px;
+}
+.apex-light .apex-hero-banner-arrow-prev { left: auto; right: 74px; }
+.apex-light .apex-hero-banner-arrow-next { right: 20px; }
+.apex-light .apex-hero-banner-pagination {
+  right: 130px;
+  bottom: 18px;
+  height: 44px;
+}
+.apex-light .apex-hero-banner-dot {
+  position: relative;
+  background: #aaa49a;
+}
+.apex-light .apex-hero-banner-dot::after {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+.apex-light .apex-hero-banner-dot.active { background: #fff; }
+.apex-light .apex-hero-banner :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .apex-light .apex-hero-banner-media {
+    aspect-ratio: 1.18;
+    max-height: none;
+  }
+  .apex-light .apex-hero-banner-image { object-position: 40% center; }
+  .apex-light .apex-hero-banner-overlay { padding: 24px 20px 28px; }
+  .apex-light .apex-hero-banner-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .apex-light .apex-hero-banner-title { font-size: clamp(38px, 10vw, 60px); }
+  .apex-light .apex-hero-banner-desc { font-size: 14px; }
+  .apex-light .apex-hero-banner-actions { margin-top: 4px; }
+  .apex-light .apex-hero-banner-arrow { bottom: 12px; }
+  .apex-light .apex-hero-banner-arrow-prev { right: 62px; }
+  .apex-light .apex-hero-banner-arrow-next { right: 12px; }
+  .apex-light .apex-hero-banner-pagination { right: 116px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apex-light .apex-hero-banner *, .apex-light .apex-hero-banner *::after {
+    transition: none !important;
+  }
+}
+
+/* Keep navigation legible over every campaign and give the collection room to breathe. */
+.apex-light .apex-header.apex-home-header {
+  margin-bottom: 0;
+  padding: 12px clamp(20px, 4vw, 80px);
+  min-height: 72px;
+  background: #101010;
+  border-bottom: 1px solid #353330;
+}
+.apex-light .apex-header-left-group,
+.apex-light .apex-header-nav-wrap { gap: clamp(16px, 2.3vw, 40px); }
+.apex-light .apex-header-nav { gap: clamp(12px, 1.5vw, 28px); }
+.apex-light .apex-nav-link-btn {
+  position: relative;
+  min-height: 44px;
+  font-weight: 500;
+  color: #c5c1b9;
+}
+.apex-light .apex-nav-link-btn.active { color: #f3eee6; }
+.apex-light .apex-nav-link-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #c7b7a0;
+}
+.apex-light .apex-header-right .desktop-only { display: none; }
+.apex-light .apex-garment-card-media {
+  border-radius: 0 !important;
+  background: #e9e7e3;
+  border-color: #363431;
+}
+.apex-light .apex-garment-card-body { padding-top: 14px !important; gap: 5px !important; }
+.apex-card-title-link {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.apex-card-title-link:focus-visible,
+.apex-light .apex-nav-link-btn:focus-visible {
+  outline: 2px solid #c7b7a0;
+  outline-offset: 4px;
+}
+.apex-light .apex-garment-card-price { color: #bdb8af !important; }
+@media (max-width: 1100px) {
+  .apex-light .apex-home-header .apex-header-nav-wrap { display: none; }
+}
+@media (max-width: 1100px) {
+  .apex-light .apex-home-header .apex-mobile-nav-btn { display: flex; }
+}
+/* Campaign controls sit on the caption surface, clear of the photography. */
+.apex-light .apex-hero-banner-overlay { display: flex; flex-direction: column; }
+.apex-light .apex-hero-controls {
+  position: absolute;
+  right: clamp(20px, 4vw, 80px);
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.apex-light .apex-hero-controls .apex-hero-banner-arrow {
+  position: static;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border-color: #67635c;
+}
+.apex-light .apex-hero-controls .apex-hero-banner-pagination {
+  position: static;
+  height: 36px;
+  margin-right: 8px;
+}
+.apex-light .apex-hero-controls .apex-hero-banner-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid #77736d;
+}
+.apex-light .apex-hero-controls .apex-hero-banner-dot.active {
+  background: #c7b7a0;
+  border-color: #c7b7a0;
+}
+.apex-light .apex-hero-controls .apex-hero-banner-dot::after { display: none; }
+@media (max-width: 640px) {
+  .apex-light .apex-hero-banner-media { aspect-ratio: 4 / 5; }
+  .apex-light .apex-hero-banner-image { object-position: center; }
+  .apex-light .apex-hero-controls {
+    position: static;
+    order: 2;
+    margin-top: 18px;
+  }
+  .apex-light .apex-hero-banner-actions,
+  .apex-light .apex-hero-banner-actions .apex-btn { width: 100%; }
+  .apex-light .apex-hero-banner-actions .apex-btn { justify-content: center; }
+}
+
+.apex-category-index {
+  padding: clamp(32px, 4.5vw, 80px) clamp(20px, 4vw, 80px);
+  background: #171615;
+  border-bottom: 1px solid #353330;
+}
+.apex-category-index-head { margin-bottom: 24px; }
+.apex-index-kicker, .apex-category-index-caption small, .apex-material-study span {
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #c7b7a0;
+}
+.apex-category-index h2 {
+  font: 400 clamp(32px, 3.5vw, 60px)/1 var(--serif);
+  color: #f1eee8;
+  margin-top: 8px;
+}
+.apex-category-index-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 28px);
+}
+.apex-category-index-card {
+  border: 0;
+  background: transparent;
+  color: #f1eee8;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.apex-category-index-card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  background: #252320;
+}
+.apex-category-index-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #504a40;
+  font: 500 15px var(--sans);
+}
+.apex-category-index-caption small { margin-right: 10px; }
+.apex-category-index-card:hover .apex-category-index-caption { color: #c7b7a0; }
+.apex-category-index-card:focus-visible { outline: 2px solid #c7b7a0; outline-offset: 4px; }
+.apex-material-study { position: relative; margin: 24px 0; }
+.apex-material-study img { display: block; width: 100%; max-height: 430px; object-fit: cover; }
+.apex-material-study span { position: absolute; bottom: 14px; left: 16px; background: #101010; padding: 8px 12px; }
+@media (max-width: 640px) {
+  .apex-category-index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apex-category-index-caption { font-size: 13px; }
+}
+.apex-shared-header {
+  background: #101010;
+  min-height: 72px;
+  border-bottom: 1px solid #353330;
+}
+.apex-shared-header .apex-nav-link-btn { min-height: 44px; font-weight: 500; color: #c5c1b9; }
+.apex-shared-header .apex-nav-link-btn.active { color: #f3eee6; }
+.apex-shared-header :focus-visible,
+.apex-mobile-drawer-sheet :focus-visible { outline: 2px solid #c7b7a0; outline-offset: 3px; }
+.apex-mobile-drawer-sheet {
+  --ink: #f1eee8;
+  --ink-secondary: #c5c1b9;
+  --ink-muted: #b7afa2;
+  --border: #393631;
+  --border-strong: #514b42;
+  background: #171615;
+  color: #f1eee8;
+}
+.apex-mobile-drawer-sheet .apex-mobile-nav-cat-btn.active,
+.apex-mobile-drawer-sheet .apex-mobile-drawer-links a:hover,
+.apex-mobile-drawer-sheet .apex-mobile-nav-cat-btn:hover { color: #d1bda1; }
+.apex-mobile-drawer-sheet .apex-mobile-drawer-obj-btn,
+.apex-mobile-drawer-sheet .apex-mobile-filter-chip {
+  background: transparent;
+  color: #c5c1b9;
+}
+.apex-mobile-drawer-sheet .apex-mobile-filter-chip.active { background: #eee9df; color: #161411; }
+.apex-mobile-drawer-sheet .apex-modal-x { color: #eee9df; }
