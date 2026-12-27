@@ -4918,3 +4918,78 @@ body {
 }
 .apex-mobile-drawer-sheet .apex-mobile-filter-chip.active { background: #eee9df; color: #161411; }
 .apex-mobile-drawer-sheet .apex-modal-x { color: #eee9df; }
+
+/* Collection 001 campaign photography and type */
+.apex-light .apex-hero-banner {
+  --campaign-ivory: #f3e7d5;
+  --campaign-copper: #e0b58e;
+  background: #211b17;
+  border-bottom-color: #514034;
+}
+.apex-light .apex-hero-banner-scrim {
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 35%, rgba(25,18,14,.18) 49%, rgba(25,18,14,.78) 100%);
+}
+.apex-campaign-lockup {
+  position: absolute;
+  z-index: 3;
+  right: 5%;
+  bottom: 12%;
+  width: 43%;
+  pointer-events: none;
+}
+.apex-light .apex-campaign-lockup .apex-hero-banner-eyebrow {
+  display: block;
+  color: var(--campaign-copper);
+  margin-bottom: clamp(10px, 1.2vw, 22px);
+  letter-spacing: .19em;
+}
+.apex-light .apex-campaign-lockup .apex-hero-banner-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(36px, 5.1vw, 96px);
+  line-height: .86;
+  letter-spacing: -.055em;
+  color: var(--campaign-ivory);
+  text-shadow: 0 2px 20px rgba(15,10,7,.24);
+}
+.apex-light .apex-campaign-lockup-group {
+  right: auto;
+  left: 4%;
+  bottom: 8%;
+}
+.apex-light .apex-hero-banner:has(.apex-campaign-lockup-group) .apex-hero-banner-scrim {
+  background: linear-gradient(90deg, rgba(20,15,12,.8), transparent 65%);
+}
+.apex-light .apex-hero-banner .apex-hero-banner-content {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.apex-light .apex-hero-banner .apex-hero-banner-actions { grid-row: 1; }
+.apex-light .apex-hero-banner .apex-hero-banner-desc { color: #d6c6b7; }
+@media (min-width: 641px) {
+  .apex-light .apex-hero-banner .apex-hero-controls {
+    top: -48px;
+    right: clamp(20px, 4vw, 80px);
+    padding: 2px 6px;
+    background: rgba(31, 24, 20, .78);
+    border-radius: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .apex-light .apex-hero-banner-scrim {
+    background: linear-gradient(0deg, rgba(24,17,13,.84), rgba(24,17,13,.24) 32%, transparent 58%);
+  }
+  .apex-light .apex-campaign-lockup,
+  .apex-light .apex-campaign-lockup-group {
+    left: 6%;
+    right: auto;
+    bottom: 6%;
+    width: 88%;
+  }
+  .apex-light .apex-campaign-lockup .apex-hero-banner-title {
+    font-size: clamp(35px, 10vw, 60px);
+  }
+  .apex-light .apex-hero-banner:has(.apex-campaign-lockup-group) .apex-hero-banner-scrim {
+    background: linear-gradient(0deg, rgba(24,17,13,.85), transparent 65%);
+  }
+}

@@ -26,12 +26,12 @@ const getShopifyAsset = (key, fallback) => {
 };
 
 const heroTileImages = [
-  getShopifyAsset('heroSlideIndustrial', '/assets/hero-industrial-streetwear-editorial.png'),
   getShopifyAsset('heroSlideDragon', '/assets/hero-moody-dragon-hoodie-alternate.png'),
+  getShopifyAsset('heroSlideIndustrial', '/assets/hero-industrial-streetwear-editorial.png'),
 ];
 const heroMobileImages = [
-  getShopifyAsset('heroSlideIndustrialMobile', '/assets/apex-campaign-001-mobile.webp'),
   getShopifyAsset('heroSlideDragonMobile', '/assets/apex-campaign-002-mobile.webp'),
+  getShopifyAsset('heroSlideIndustrialMobile', '/assets/apex-campaign-001-mobile.webp'),
 ];
 
 function stripGsm(text) {
@@ -1163,6 +1163,10 @@ export default function ApexStorefront() {
             ))}
           </div>
           <div className="apex-hero-banner-scrim" />
+          <div className={`apex-campaign-lockup${activeHeroSlide === 1 ? ' apex-campaign-lockup-group' : ''}`}>
+            <span className="apex-hero-banner-eyebrow">APEX by THE ARC / Collection 001</span>
+            <h1 className="apex-hero-banner-title">WEAR WHAT<br />OTHERS CAN’T.</h1>
+          </div>
 
         </div>
 
@@ -1199,8 +1203,6 @@ export default function ApexStorefront() {
           </div>
           </div>
           <div className="apex-hero-banner-content">
-            <span className="apex-hero-banner-eyebrow">APEX by THE ARC / Collection 001</span>
-            <h1 className="apex-hero-banner-title">WEAR WHAT OTHERS CAN'T.</h1>
             <p className="apex-hero-banner-desc">
               Explore graphic tees and statement outerwear from Collection 001.
             </p>
