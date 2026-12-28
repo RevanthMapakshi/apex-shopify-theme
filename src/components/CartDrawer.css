@@ -94,41 +94,141 @@
 }
 
 .apex-cart-empty {
-  margin: auto;
+  margin: 0;
   text-align: center;
-  padding: 3rem 1rem;
+  padding: 2rem 0.5rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .apex-cart-empty-icon {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
-  opacity: 0.4;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  color: #C7C5BE;
+}
+
+.apex-cart-empty-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.apex-cart-empty-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: #F5F4F0;
+  margin-bottom: 0.35rem;
 }
 
 .apex-cart-empty-text {
   font-family: 'Inter', sans-serif;
-  font-size: 0.95rem;
-  color: #8A8478;
-  margin-bottom: 1.5rem;
+  font-size: 0.86rem;
+  color: #8E8E93;
+  margin-bottom: 1.2rem;
 }
 
 .apex-cart-continue-btn {
-  background: transparent;
-  color: #F2EFE8;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 0.75rem 1.5rem;
-  font-family: 'DM Mono', monospace;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
+  background: #F5F4F0;
+  color: #070707;
+  border: 1px solid #F5F4F0;
+  padding: 0.72rem 1.5rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s ease;
+  border-radius: 999px;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .apex-cart-continue-btn:hover {
-  background: #FFFFFF;
-  color: #0A0A0A;
+  background: #C23B22;
+  border-color: #C23B22;
+  color: #FFFFFF;
+}
+
+/* ── Real Shopify Recommendations ("You may like") ── */
+.apex-cart-recs {
+  margin-top: 0.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.apex-cart-recs-heading {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #C7C5BE;
+  margin-bottom: 0.85rem;
+}
+
+.apex-cart-recs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.apex-cart-rec-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: #F5F4F0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.apex-cart-rec-media {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.apex-cart-rec-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.24s ease;
+}
+
+.apex-cart-rec-card:hover .apex-cart-rec-media img {
+  transform: scale(1.03);
+}
+
+.apex-cart-rec-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #F5F4F0;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.apex-cart-rec-price {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  color: #8E8E93;
 }
 
 /* Item row */

@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import ApexHeader from '../components/ApexHeader';
+import './ApexStorefront.css';
 
 const S = {
   page: {
-    background: '#0A0A0A',
-    color: '#F2EFE8',
+    background: '#070707',
+    color: '#F5F4F0',
     minHeight: '100vh',
-    fontFamily: "'Barlow Condensed', sans-serif",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
   },
   header: {
     borderBottom: '1px solid #1e1e1e',
@@ -31,7 +33,7 @@ const S = {
     marginTop: '16px',
     fontSize: '15px',
     color: '#888',
-    fontFamily: "'Barlow', sans-serif",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     fontWeight: 300,
   },
   body: {
@@ -56,7 +58,7 @@ const S = {
     fontSize: '15px',
     lineHeight: 1.7,
     color: '#aaa',
-    fontFamily: "'Barlow', sans-serif",
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     fontWeight: 300,
     marginTop: '10px',
   },
@@ -78,8 +80,12 @@ const S = {
 };
 
 export default function Terms() {
+  useEffect(() => {
+    document.title = 'Terms & Conditions | APEX by The ARC';
+  }, []);
   return (
     <div style={S.page}>
+      <ApexHeader />
       <div style={S.header}>
         <div style={S.eyebrow}>Legal // APEX by The ARC</div>
         <h1 style={S.title}>Terms &amp; Conditions</h1>

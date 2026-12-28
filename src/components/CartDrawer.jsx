@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { formatProductTitle } from '../utils/formatTitle.js';
+import { getBagRecommendations } from '../utils/recommendations.js';
 import { useCart, useUserCurrency, formatPrice } from '../context/CartContext';
 import './CartDrawer.css';
 
@@ -12,6 +14,7 @@ export default function CartDrawer() {
     updateQty = () => {}, 
     totalItems = 0, 
     getTotal = () => 0, 
+    resolveItemPrice = null,
     checkoutWithShopify = () => {},
     promoCode = '',
     promoDiscount = null,
@@ -70,6 +73,30 @@ export default function CartDrawer() {
     ? `₹${((getTotal('INR') || 0) / 100).toLocaleString('en-IN')}` 
     : `$${((getTotal('USD') || 0) / 100).toFixed(2)}`;
 
+  const recommendations = useMemo(
+    () => getBagRecommendations(products, items, 4),
+    [products, items]
+  );
+
+  const handleOpenProduct = (prod) => {
+    const handle = prod.handle || prod.id;
+    setCartOpen(false);
+    if (typeof window !== 'undefined') {
+      window.location.href = `/products/${handle}`;
+    }
+  };
+
+  const handleExploreCollection = () => {
+    setCartOpen(false);
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname === '/' || window.location.pathname === '/apex') {
+        document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.location.href = '/#wardrobe';
+      }
+    }
+  };
+
   return (
     <div 
       className={`apex-cart-backdrop ${cartOpen ? 'open' : ''}`}
@@ -102,34 +129,45 @@ export default function CartDrawer() {
         <div className="apex-cart-body">
           {items.length === 0 ? (
             <div className="apex-cart-empty">
-              <div className="apex-cart-empty-icon">🛍️</div>
-              <p className="apex-cart-empty-text">Your bag is currently empty.</p>
+              <div className="apex-cart-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+              </div>
+              <h3 className="apex-cart-empty-heading">Your bag is empty</h3>
+              <p className="apex-cart-empty-text">Explore Drop 001 pieces and archival essentials.</p>
               <button 
                 type="button" 
                 className="apex-cart-continue-btn"
-                onClick={() => setCartOpen(false)}
+                onClick={handleExploreCollection}
               >
-                Continue Shopping
+                Explore the collection
               </button>
             </div>
           ) : (
             items.map(item => {
               const product = products.find(p => p.id === item.productId) || {};
-              const itemPrice = formatPrice(product, currency);
-              const itemImg = product.image || (product.images?.[0]?.src) || '';
+              const unitPriceINR = resolveItemPrice ? resolveItemPrice(item, 'INR') : (product.priceINR || item.priceINR || 0);
+              const unitPriceUSD = resolveItemPrice ? resolveItemPrice(item, 'USD') : (product.priceUSD || item.priceUSD || 0);
+              const lineTotalPrice = {
+                priceINR: unitPriceINR * item.qty,
+                priceUSD: unitPriceUSD * item.qty,
+              };
+              const itemPrice = formatPrice(lineTotalPrice, currency);
+              const rawItemName = product.name || item.name || 'Item';
+              const itemName = formatProductTitle(rawItemName) || rawItemName;
+              const itemImg = product.image || (product.images?.[0]?.src || product.images?.[0]) || item.image || '';
 
               return (
                 <div key={item.key} className="apex-cart-item">
                   {itemImg && (
                     <img 
                       src={itemImg} 
-                      alt={product.name || 'Product'} 
+                      alt={itemName} 
                       className="apex-cart-item-img"
                     />
                   )}
                   <div className="apex-cart-item-details">
                     <div>
-                      <div className="apex-cart-item-name">{product.name || 'Item'}</div>
+                      <div className="apex-cart-item-name">{itemName}</div>
                       <div className="apex-cart-item-meta">
                         {item.size && <span className="apex-cart-badge">Size: {item.size}</span>}
                         {item.color && <span className="apex-cart-badge">Color: {item.color}</span>}
@@ -170,6 +208,33 @@ export default function CartDrawer() {
                 </div>
               );
             })
+          )}
+
+          {/* Real Shopify "You may like" Recommendations */}
+          {recommendations.length > 0 && (
+            <div className="apex-cart-recs" aria-label="Recommended products">
+              <div className="apex-cart-recs-heading">You may like</div>
+              <div className="apex-cart-recs-grid">
+                {recommendations.map(rec => (
+                  <button
+                    key={rec.id}
+                    type="button"
+                    className="apex-cart-rec-card"
+                    onClick={() => handleOpenProduct(rec)}
+                  >
+                    <div className="apex-cart-rec-media">
+                      <img
+                        src={rec.image || rec.images?.[0]?.src || rec.images?.[0] || ''}
+                        alt={formatProductTitle(rec.name) || rec.name}
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="apex-cart-rec-title">{formatProductTitle(rec.name) || rec.name}</div>
+                    <div className="apex-cart-rec-price">{formatPrice(rec, currency)}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
 

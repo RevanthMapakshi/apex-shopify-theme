@@ -1519,3 +1519,45 @@ footer {
     footer { padding: 40px 28px; flex-direction: column; align-items: flex-start; }
     .disclaimer { padding: 32px 28px; }
   }
+
+
+/* ═══ TEMPORARY CHARCOAL BLACK PREVIEW (REMOVE TO REVERT TO #070707) ═══ */
+html,
+body,
+.apex-light,
+.product-page {
+  background: #1A1A1D !important;
+  color: #F5F4F0 !important;
+}
+
+.product-info-card,
+.product-trust-card,
+.product-info-tabs-panel,
+.product-size-modal,
+.apex-mega-panel,
+.apex-cart-panel,
+.apex-drawer-sheet {
+  background: #232327 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.product-info-tablist {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.product-desktop-tile,
+.product-related-media,
+.apex-garment-card-media {
+  background: #202024 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.apex-minimal-filter-bar {
+  background: rgba(26, 26, 29, 0.94) !important;
+}
+
+.apex-footer {
+  background: #161618 !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+/* ═══ END TEMPORARY CHARCOAL BLACK PREVIEW ═══ */

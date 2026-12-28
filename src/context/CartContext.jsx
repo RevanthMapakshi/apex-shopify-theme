@@ -313,15 +313,20 @@ export function CartProvider({ children }) {
     const key = [product.id, chosenSize, chosenColor].filter(Boolean).join('-');
 
     let shopifyVariantId = null;
+    let matchedVariant = null;
     if (product.parsedVariants && product.parsedVariants.length > 0) {
-      const match = product.parsedVariants.find(v => 
+      matchedVariant = product.parsedVariants.find(v => 
         (!chosenSize || v.size === chosenSize) && 
         (!chosenColor || v.color === chosenColor)
       ) || product.parsedVariants[0];
-      if (match?.shopifyVariantId || (typeof match?.id === 'string' && match.id.startsWith('gid://shopify'))) {
-        shopifyVariantId = match.shopifyVariantId || match.id;
+      if (matchedVariant?.shopifyVariantId || (typeof matchedVariant?.id === 'string' && matchedVariant.id.startsWith('gid://shopify'))) {
+        shopifyVariantId = matchedVariant.shopifyVariantId || matchedVariant.id;
       }
     }
+
+    const snapPriceINR = (matchedVariant?.priceINR > 0 ? matchedVariant.priceINR : product.priceINR) || 0;
+    const snapPriceUSD = (matchedVariant?.priceUSD > 0 ? matchedVariant.priceUSD : product.priceUSD) || 0;
+    const snapImage = matchedVariant?.image || product.image || (product.images?.[0]?.src || product.images?.[0]) || '';
 
     setItems(prev => {
       const existing = prev.find(i => i.key === key);
@@ -331,6 +336,10 @@ export function CartProvider({ children }) {
       return [...prev, {
         key,
         productId: product.id,
+        name: product.name || '',
+        priceINR: snapPriceINR,
+        priceUSD: snapPriceUSD,
+        image: snapImage,
         size: chosenSize,
         color: chosenColor,
         qty: 1,
@@ -358,12 +367,24 @@ export function CartProvider({ children }) {
 
   const totalItems = items.reduce((sum, i) => sum + i.qty, 0);
 
+  const resolveItemPrice = (item, curr) => {
+    const product = products.find(p => p.id === item.productId);
+    if (product) {
+      const variant = product.parsedVariants?.find(v =>
+        (item.shopifyVariantId && (v.shopifyVariantId === item.shopifyVariantId || v.id === item.shopifyVariantId)) ||
+        ((!item.size || v.size === item.size) && (!item.color || v.color === item.color))
+      );
+      const livePrice = curr === 'INR'
+        ? (variant?.priceINR > 0 ? variant.priceINR : product.priceINR)
+        : (variant?.priceUSD > 0 ? variant.priceUSD : product.priceUSD);
+      if (livePrice > 0) return livePrice;
+    }
+    return curr === 'INR' ? (item.priceINR || 0) : (item.priceUSD || 0);
+  };
+
   const getTotal = (curr) => {
     return items.reduce((sum, item) => {
-      const product = products.find(p => p.id === item.productId);
-      if (!product) return sum;
-      const price = curr === 'INR' ? (product.priceINR || 0) : (product.priceUSD || 0);
-      return sum + price * item.qty;
+      return sum + resolveItemPrice(item, curr) * item.qty;
     }, 0);
   };
 
@@ -421,6 +442,7 @@ export function CartProvider({ children }) {
       setCartOpen,
       totalItems,
       getTotal,
+      resolveItemPrice,
       checkoutWithShopify,
       promoCode,
       promoDiscount,

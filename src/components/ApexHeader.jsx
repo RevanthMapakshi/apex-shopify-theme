@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart, useUserCurrency } from '../context/CartContext';
+import ApexMegaMenu from './ApexMegaMenu';
 
 const getShopifyAsset = (key, fallback) => {
   if (typeof window !== 'undefined' && window.APEX_ASSETS?.[key]) return window.APEX_ASSETS[key];
@@ -34,10 +35,11 @@ export default function ApexHeader({
   onResetToMain
 }) {
   const navigate = useNavigate();
-  const { totalItems = 0, setCartOpen = () => {} } = useCart() || {};
+  const { products = [], totalItems = 0, setCartOpen = () => {} } = useCart() || {};
   const currency = useUserCurrency();
   const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -91,6 +93,16 @@ export default function ApexHeader({
             </Link>
 
             <nav className="apex-header-nav-wrap">
+              <button
+                type="button"
+                className="apex-mega-trigger"
+                aria-expanded={megaMenuOpen}
+                aria-haspopup="dialog"
+                onClick={() => setMegaMenuOpen(prev => !prev)}
+              >
+                <span>Shop</span>
+                <span aria-hidden="true" style={{ fontSize: '0.68rem' }}>{megaMenuOpen ? '−' : '+'}</span>
+              </button>
               <ul className="apex-header-nav">
                 <li>
                   <button
@@ -150,21 +162,39 @@ export default function ApexHeader({
             </nav>
           </div>
 
-          {/* Top Right Options */}
+          {/* Top Right Icon-Led Utility Capsule */}
           <div className="apex-header-right">
-            <span className="apex-curr-pill" title="Active Currency">{currency}</span>
+            <a
+              href="https://apexbythearc.in/account/login"
+              className="apex-utility-btn apex-account-btn"
+              aria-label="Account sign in"
+              title="Account"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+              <span className="desktop-only">Account</span>
+            </a>
             <button
               type="button"
               className="apex-cart-trigger apex-pill-btn-white"
               onClick={() => setCartOpen(true)}
-              aria-label="Open Shopping Bag"
+              aria-label={`Open Shopping Bag (${totalItems} items)`}
             >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
               <span>Bag</span>
               {totalItems > 0 && <span className="apex-cart-pip">{totalItems}</span>}
             </button>
           </div>
         </div>
       </header>
+
+      <ApexMegaMenu
+        open={megaMenuOpen}
+        onClose={() => setMegaMenuOpen(false)}
+        products={products}
+        activeCategory={activeCategory}
+        onSelectCategory={handleCategoryClick}
+        onSelectColorFamily={() => handleCategoryClick('ALL')}
+      />
 
       {/* Mobile Slide-Out Drawer */}
       <div 

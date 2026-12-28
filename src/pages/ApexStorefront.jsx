@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart, useUserCurrency, formatPrice } from '../context/CartContext';
+import { formatProductTitle, stripGsm } from '../utils/formatTitle';
+import { productMatchesColorFamily } from '../utils/catalogFilters';
+import ApexMegaMenu from '../components/ApexMegaMenu';
 import { countries } from '../utils/countries';
 import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -20,31 +23,31 @@ const getShopifyAsset = (key, fallback) => {
   return fallback;
 };
 
-const heroTileImages = [
-  getShopifyAsset('heroSlideIndustrial', '/assets/hero-industrial-streetwear-editorial.png'),
-  getShopifyAsset('heroSlideDragon', '/assets/hero-moody-dragon-hoodie-alternate.png'),
+const heroSlides = [
+  {
+    desktop: getShopifyAsset('heroSlide01Desktop', '/assets/apex-hero-01-desktop.jpg'),
+    mobile: getShopifyAsset('heroSlide01Mobile', '/assets/apex-hero-01-mobile.jpg'),
+    alt: 'APEX TriLayer Terry Oversized Tee golden-hour coastal campaign',
+  },
+  {
+    desktop: getShopifyAsset('heroSlide02Desktop', '/assets/apex-hero-02-desktop.jpg'),
+    mobile: getShopifyAsset('heroSlide02Mobile', '/assets/apex-hero-02-mobile.jpg'),
+    alt: 'APEX Navy Dragon Oversized Tee macro textile campaign',
+  },
+  {
+    desktop: getShopifyAsset('heroSlide03Desktop', '/assets/apex-hero-03-desktop.jpg'),
+    mobile: getShopifyAsset('heroSlide03Mobile', '/assets/apex-hero-03-mobile.jpg'),
+    alt: 'APEX Gothic Blood Rose Bomber Jacket archival craft campaign',
+  },
+  {
+    desktop: getShopifyAsset('heroSlide04Desktop', '/assets/apex-hero-04-desktop.jpg'),
+    mobile: getShopifyAsset('heroSlide04Mobile', '/assets/apex-hero-04-mobile.jpg'),
+    alt: 'APEX Drop 001 four-model studio ensemble campaign',
+  },
 ];
 
-function stripGsm(text) {
-  if (!text || typeof text !== 'string') return text;
-  return text
-    .replace(/\b\d+\s*GSM\b/gi, '')
-    .replace(/\(\s*\)/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-}
-
 function formatCardTitle(name) {
-  if (!name || typeof name !== 'string') return '';
-  const match = name.match(/"([^"]+)"/);
-  if (match && match[1]) {
-    return match[1].trim();
-  }
-  return stripGsm(name)
-    .replace(/^APEX\s*/i, '')
-    .replace(/\bHAUTE COUTURE BOMBER JACKET\b/gi, '')
-    .replace(/\((MEN'S|WOMEN'S|UNISEX)\)/gi, '')
-    .trim();
+  return formatProductTitle(name);
 }
 
 /* ── Curated Architectural Sections for Drop 001 (OWR Style: 1 Clean Minimal Banner Above Each Section) ── */
@@ -196,6 +199,7 @@ function ApexProductCard({
   currency,
   activeColor,
   activeImage,
+  eager = false,
 }) {
   const navigate = useNavigate();
   const images = React.useMemo(() => {
@@ -267,30 +271,34 @@ function ApexProductCard({
   };
 
   const displayedImage = images[currentIdx] || activeImage || item.image;
+  const isLightMockup = /Front_1_c_|Back_2_c_/i.test(displayedImage || '');
 
   return (
     <div 
       className="apex-garment-card" 
       onClick={handleCardClick}
     >
-      {/* Media Wrapper with Multi-Image Swipe Carousel (OWR style) */}
+      {/* Media Wrapper with Multi-Image Swipe Carousel (Bluorng Minimalist Style) */}
       <div 
-        className="apex-garment-card-media"
+        className={`apex-garment-card-media${isLightMockup ? ' apex-media-light-mockup' : ''}`}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         <img 
           src={displayedImage} 
-          alt={`${item.name} view ${currentIdx + 1}`} 
+          alt={`${formatCardTitle(item.name) || item.name} view ${currentIdx + 1}`} 
           className="apex-garment-img-primary" 
-          loading="lazy" 
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={eager ? 'high' : 'auto'}
         />
         {currentIdx === 0 && images.length > 1 && (
           <img
             src={images[1]}
-            alt={`${item.name} alternate view`}
+            alt={`${formatCardTitle(item.name) || item.name} alternate view`}
             className="apex-garment-img-hover"
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
           />
         )}
 
@@ -335,17 +343,42 @@ function ApexProductCard({
         )}
       </div>
 
-      {/* Card Body (OWR Minimalist Stack) */}
+      {/* Card Body (Bluorng-Inspired Luxury Minimalist Stack) */}
       <div className="apex-garment-card-body">
-        <h3 
-          className="apex-garment-card-title" 
-          title={item.name}
-          onClick={handleCardClick}
-        >
-          {formatCardTitle(item.name) || stripGsm(item.name)}
-        </h3>
-        <div className="apex-garment-card-price">{formatPrice(item, currency)}</div>
-        <div className="apex-promo-badge">Use APEX10 for 10% OFF</div>
+        <div className="apex-garment-card-row">
+          <h3 
+            className="apex-garment-card-title" 
+            title={item.name}
+            onClick={handleCardClick}
+          >
+            {formatCardTitle(item.name) || stripGsm(item.name)}
+          </h3>
+          <span className="apex-garment-card-plus" aria-hidden="true">+</span>
+        </div>
+        <div className="apex-garment-card-meta-row">
+          <div className="apex-garment-card-price">{formatPrice(item, currency)}</div>
+          {item.colors && item.colors.length > 1 && (
+            <div className="apex-garment-card-swatches" aria-label="Available colorways">
+              {item.colors.slice(0, 4).map(c => {
+                const lower = c.toLowerCase();
+                const bg = lower.includes('white') ? '#F5F5F5'
+                  : lower.includes('black') ? '#1A1A1A'
+                  : lower.includes('red') || lower.includes('crimson') ? '#C23B22'
+                  : lower.includes('navy') || lower.includes('blue') ? '#1F3A5F'
+                  : lower.includes('grey') || lower.includes('gray') ? '#737373'
+                  : '#999999';
+                return (
+                  <span
+                    key={c}
+                    className={`apex-garment-swatch-dot${activeColor === c ? ' active' : ''}`}
+                    style={{ backgroundColor: bg }}
+                    title={c}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -394,6 +427,8 @@ export default function ApexStorefront() {
   // Header scroll detection (header stays permanently sticky while scrolling)
   const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20);
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroTouchStartX = useRef(null);
 
   useEffect(() => {
     if (!window.matchMedia?.('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -444,13 +479,13 @@ export default function ApexStorefront() {
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (heroPaused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setTimeout(
-      () => setActiveHeroSlide((slide) => (slide + 1) % heroTileImages.length),
+      () => setActiveHeroSlide((slide) => (slide + 1) % heroSlides.length),
       10000,
     );
     return () => window.clearTimeout(timer);
-  }, [activeHeroSlide]);
+  }, [activeHeroSlide, heroPaused]);
 
   // Restore scroll position when returning to the storefront
   useEffect(() => {
@@ -539,8 +574,25 @@ export default function ApexStorefront() {
   const [activeModal, setActiveModal] = useState(null);
   const [modalProduct, setModalProduct] = useState(null);
 
-  // Slide-out Drawer for Stationery & Objects
+  // Slide-out Drawer for Stationery & Objects + Mega-Menu & Color Filter
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [activeColorFamily, setActiveColorFamily] = useState('ALL');
+
+  // Escape closes any open storefront drawer/modal for keyboard accessibility
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      if (megaMenuOpen) setMegaMenuOpen(false);
+      else if (drawerOpen) setDrawerOpen(false);
+      else if (mobileMenuOpen) setMobileMenuOpen(false);
+      else if (detailProduct) setDetailProduct(null);
+      else if (sizeGuideProduct) setSizeGuideProduct(null);
+      else if (activeModal) closeModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [megaMenuOpen, drawerOpen, mobileMenuOpen, detailProduct, sizeGuideProduct, activeModal]);
 
   // Waitlist form state
   const [wlEmail, setWlEmail] = useState('');
@@ -614,10 +666,13 @@ export default function ApexStorefront() {
     }).map(cat => ({ name: cat, count: map[cat] }));
   }, [genderFilteredProducts]);
 
-  // Default grid displays streetwear filtered by both category and gender
+  // Default grid displays streetwear filtered by category, gender, and color family
   const filteredProducts = React.useMemo(() => {
-    if (activeCategory === 'ALL') return genderFilteredProducts;
     return genderFilteredProducts.filter(p => {
+      if (activeColorFamily !== 'ALL' && !productMatchesColorFamily(p, activeColorFamily)) {
+        return false;
+      }
+      if (activeCategory === 'ALL') return true;
       if (!p.category) return false;
       const catUpper = p.category.toUpperCase();
       if (activeCategory === 'T-SHIRTS' || activeCategory === 'TSHIRTS' || activeCategory === 'TOPS') {
@@ -628,7 +683,7 @@ export default function ApexStorefront() {
       }
       return catUpper === activeCategory;
     });
-  }, [genderFilteredProducts, activeCategory]);
+  }, [genderFilteredProducts, activeCategory, activeColorFamily]);
 
   const getProductColor = (item) => {
     return selectedColors[item.id] || item.colors?.[0] || null;
@@ -867,7 +922,7 @@ export default function ApexStorefront() {
     }, 50);
   };
 
-  const renderProductCard = (item) => {
+  const renderProductCard = (item, idx = 0) => {
     const currentColor = getProductColor(item);
     const activeImage = getProductImage(item, currentColor);
 
@@ -881,12 +936,31 @@ export default function ApexStorefront() {
         openProductDetail={openProductDetail}
         activeColor={currentColor}
         activeImage={activeImage}
+        eager={idx < 4}
       />
     );
   };
 
   return (
     <div className="apex-light">
+
+      {/* ── PINNED TOP ANNOUNCEMENT MARQUEE (Bluorng Standard) ── */}
+      <div className="apex-top-announcement" role="region" aria-label="Store announcements">
+        <div className="apex-top-announcement-track">
+          {[...Array(4)].map((_, i) => (
+            <React.Fragment key={i}>
+              <span>USE CODE <strong>APEX10</strong> FOR 10% OFF</span>
+              <span className="apex-top-dot" aria-hidden="true">•</span>
+              <span>LIMITED QUANTITIES — ZERO RESTOCKS</span>
+              <span className="apex-top-dot" aria-hidden="true">•</span>
+              <span>PAN-INDIA &amp; WORLDWIDE SHIPPING</span>
+              <span className="apex-top-dot" aria-hidden="true">•</span>
+              <span>COMPLIMENTARY ARCHIVAL PACKAGING</span>
+              <span className="apex-top-dot" aria-hidden="true">•</span>
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
 
       {/* ── HEADER (PERMANENTLY STICKY) ── */}
       <header className={`apex-header apex-home-header ${scrolled ? 'scrolled' : ''}`}>
@@ -922,6 +996,16 @@ export default function ApexStorefront() {
           </a>
 
           <nav className="apex-header-nav-wrap">
+            <button
+              type="button"
+              className="apex-mega-trigger"
+              aria-expanded={megaMenuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setMegaMenuOpen(prev => !prev)}
+            >
+              <span>Shop</span>
+              <span aria-hidden="true" style={{ fontSize: '0.68rem' }}>{megaMenuOpen ? '−' : '+'}</span>
+            </button>
             <ul className="apex-header-nav">
               <li>
                 <button
@@ -1018,30 +1102,59 @@ export default function ApexStorefront() {
           </nav>
         </div>
 
-        {/* Top Right Options Cleanly Grouped */}
+        {/* Top Right Icon-Led Utility Capsule */}
         <div className="apex-header-right">
           <button
             type="button"
-            className="apex-nav-objects-btn desktop-only"
+            className="apex-utility-btn desktop-only"
             onClick={() => setDrawerOpen(true)}
+            aria-label={`Open Objects drawer (${objectsCount} items)`}
+            title="Objects & Stationery"
           >
-            Objects ({objectsCount})
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z" /><path d="M6.5 16H19" /></svg>
+            <span>Objects</span>
+            <span className="apex-utility-count">{objectsCount}</span>
           </button>
-          <a 
-            href="https://thearc-rev.online" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="apex-nav-universe-pill desktop-only"
-            title="Explore The ARC Universe"
+          <span className="apex-utility-sep desktop-only" aria-hidden="true" />
+          <a
+            href="https://apexbythearc.in/account/login"
+            className="apex-utility-btn apex-account-btn"
+            aria-label="Account sign in"
+            title="Account"
           >
-            The ARC Universe ↗
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+            <span className="desktop-only">Account</span>
           </a>
-          <span className="apex-curr-pill">{currency}</span>
-          <button className="apex-cart-trigger" onClick={() => setCartOpen(true)}>
-            Bag {totalItems > 0 && <span className="apex-cart-pip">{totalItems}</span>}
+          <button
+            type="button"
+            className="apex-cart-trigger"
+            onClick={() => setCartOpen(true)}
+            aria-label={`Open Shopping Bag (${totalItems} items)`}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+            <span>Bag</span>
+            {totalItems > 0 && <span className="apex-cart-pip">{totalItems}</span>}
           </button>
         </div>
       </header>
+
+      <ApexMegaMenu
+        open={megaMenuOpen}
+        onClose={() => setMegaMenuOpen(false)}
+        products={allProducts}
+        activeCategory={activeCategory}
+        activeColorFamily={activeColorFamily}
+        onSelectCategory={(cat) => {
+          setActiveCategory(cat);
+          document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onSelectColorFamily={(key) => {
+          setActiveColorFamily(key);
+          document.getElementById('wardrobe')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onOpenObjects={() => setDrawerOpen(true)}
+        objectsCount={objectsCount}
+      />
 
       {/* ── MOBILE SLIDE-OUT NAVIGATION DRAWER ── */}
       <div 
@@ -1207,13 +1320,48 @@ export default function ApexStorefront() {
 
       {/* ── FULL-WIDTH EDITORIAL CAMPAIGN HERO BANNER ── */}
       <section className="apex-hero-banner" id="hero">
-        <div className="apex-hero-banner-media" role="region" aria-label="Campaign images" aria-roledescription="carousel">
+        <div
+          className="apex-hero-banner-media"
+          role="region"
+          aria-label="Campaign images"
+          aria-roledescription="carousel"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          onTouchStart={(e) => {
+            heroTouchStartX.current = e.touches[0].clientX;
+            setHeroPaused(true);
+          }}
+          onTouchEnd={(e) => {
+            if (heroTouchStartX.current !== null) {
+              const deltaX = heroTouchStartX.current - e.changedTouches[0].clientX;
+              if (Math.abs(deltaX) > 40) {
+                setActiveHeroSlide((slide) =>
+                  deltaX > 0
+                    ? (slide + 1) % heroSlides.length
+                    : (slide - 1 + heroSlides.length) % heroSlides.length
+                );
+              }
+            }
+            heroTouchStartX.current = null;
+            setHeroPaused(false);
+          }}
+        >
           <div
             className="apex-hero-banner-track"
           >
-            {heroTileImages.map((image, index) => (
-              <div className={`apex-hero-banner-tile${activeHeroSlide === index ? ' active' : ''}`} key={image}>
-                <img src={image} alt="" draggable="false" className="apex-hero-banner-image" />
+            {heroSlides.map((slide, index) => (
+              <div className={`apex-hero-banner-tile${activeHeroSlide === index ? ' active' : ''}`} key={slide.desktop}>
+                <picture>
+                  <source media="(max-width: 950px)" srcSet={slide.mobile} />
+                  <img
+                    src={slide.desktop}
+                    alt={index === activeHeroSlide ? slide.alt : ''}
+                    draggable="false"
+                    className="apex-hero-banner-image"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
+                  />
+                </picture>
               </div>
             ))}
           </div>
@@ -1222,7 +1370,7 @@ export default function ApexStorefront() {
             type="button"
             className="apex-hero-banner-arrow apex-hero-banner-arrow-prev"
             aria-label="Previous campaign image"
-            onClick={() => setActiveHeroSlide((slide) => (slide - 1 + heroTileImages.length) % heroTileImages.length)}
+            onClick={() => setActiveHeroSlide((slide) => (slide - 1 + heroSlides.length) % heroSlides.length)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
           </button>
@@ -1230,12 +1378,12 @@ export default function ApexStorefront() {
             type="button"
             className="apex-hero-banner-arrow apex-hero-banner-arrow-next"
             aria-label="Next campaign image"
-            onClick={() => setActiveHeroSlide((slide) => (slide + 1) % heroTileImages.length)}
+            onClick={() => setActiveHeroSlide((slide) => (slide + 1) % heroSlides.length)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </button>
           <div className="apex-hero-banner-pagination" role="group" aria-label="Choose campaign image">
-            {heroTileImages.map((_, index) => (
+            {heroSlides.map((_, index) => (
               <button
                 key={index}
                 type="button"
@@ -1342,26 +1490,36 @@ export default function ApexStorefront() {
           </div>
 
           <div className="apex-minimal-gender-tabs">
+            {activeColorFamily !== 'ALL' && (
+              <button
+                type="button"
+                className="apex-color-filter-chip"
+                onClick={() => setActiveColorFamily('ALL')}
+                title="Clear color filter"
+              >
+                Color: {activeColorFamily} ×
+              </button>
+            )}
             <button
               type="button"
               className={`apex-gender-mini-tab ${activeGender === 'ALL' ? 'active' : ''}`}
               onClick={() => setActiveGender('ALL')}
             >
-              All ({streetwearProducts.length})
+              All{!loadingProducts ? ` (${streetwearProducts.length})` : ''}
             </button>
             <button
               type="button"
               className={`apex-gender-mini-tab ${activeGender === 'MENS' ? 'active' : ''}`}
               onClick={() => setActiveGender('MENS')}
             >
-              Men's ({mensCount})
+              Men's{!loadingProducts ? ` (${mensCount})` : ''}
             </button>
             <button
               type="button"
               className={`apex-gender-mini-tab ${activeGender === 'WOMENS' ? 'active' : ''}`}
               onClick={() => setActiveGender('WOMENS')}
             >
-              Women's ({womensCount})
+              Women's{!loadingProducts ? ` (${womensCount})` : ''}
             </button>
           </div>
         </div>
